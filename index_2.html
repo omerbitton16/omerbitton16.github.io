@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USA & Mexico — 2026 Adventure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d0d;
+  --surface: #161616;
+  --surface2: #1e1e1e;
+  --surface3: #252525;
+  --border: #2a2a2a;
+  --text: #e8e8e8;
+  --text-muted: #888;
+  --text-dim: #555;
+  --sidebar-w: 270px;
+  --accent: #F5A623;
+  --radius: 12px;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  display: flex;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── SIDEBAR ─────────────────────────────────────────── */
+#sidebar {
+  position: fixed;
+  top: 0; left: 0;
+  width: var(--sidebar-w);
+  height: 100vh;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  overflow: hidden;
+}
+#sidebar-header {
+  padding: 24px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+#sidebar-header h1 {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+  letter-spacing: 0.5px;
+}
+#sidebar-header p {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+#search-wrap {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+#search {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px 8px 34px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: var(--font-body);
+  outline: none;
+  transition: border-color .2s;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%23666' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.099zm-5.242 1.656a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 10px center;
+}
+#search:focus { border-color: var(--accent); }
+#search::placeholder { color: var(--text-dim); }
+#search-results {
+  position: absolute;
+  top: 108px;
+  left: 0;
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: none;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 200;
+  display: none;
+}
+.search-result-item {
+  padding: 10px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  transition: background .15s;
+}
+.search-result-item:hover { background: var(--surface2); }
+.search-result-item .sr-city { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+.search-result-item .sr-text { font-size: 14px; color: var(--text); margin-top: 2px; }
+.search-result-item .sr-text mark { background: transparent; color: var(--accent); font-weight: 600; }
+#city-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+#city-list::-webkit-scrollbar { width: 4px; }
+#city-list::-webkit-scrollbar-track { background: transparent; }
+#city-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.city-btn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  position: relative;
+  transition: color .2s, background .2s;
+  border-left: 3px solid transparent;
+  letter-spacing: 0.2px;
+  opacity: 0;
+  transform: translateX(-10px);
+}
+.city-btn::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0;
+  width: 3px; height: 100%;
+  background: var(--city-accent, var(--accent));
+  transform: scaleY(0);
+  transition: transform .25s;
+  border-radius: 0 2px 2px 0;
+}
+.city-btn:hover { color: var(--text); background: var(--surface2); }
+.city-btn:hover::before { transform: scaleY(0.5); }
+.city-btn.active { color: var(--text); background: var(--surface2); border-left-color: transparent; }
+.city-btn.active::before { transform: scaleY(1); }
+.city-btn .city-icon { font-size: 18px; line-height: 1; }
+.city-btn .city-info { flex: 1; }
+.city-btn .city-name { display: block; }
+.city-btn .city-dates { display: block; font-size: 12px; color: var(--text-dim); margin-top: 1px; letter-spacing: 0.3px; }
+.city-btn.active .city-dates { color: var(--text-muted); }
+.glow-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--city-accent, var(--accent));
+  box-shadow: 0 0 6px var(--city-accent, var(--accent));
+  opacity: 0;
+  transition: opacity .2s;
+  flex-shrink: 0;
+}
+.city-btn.active .glow-dot { opacity: 1; }
+#sidebar-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 0.5px;
+}
+#sidebar-footer span { color: var(--text-muted); }
+
+/* ─── MAIN ─────────────────────────────────────────────── */
+#main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-height: 100vh;
+}
+
+/* ─── CITY SECTION ──────────────────────────────────────── */
+.city-section { display: none; animation: fadeSlide .45s ease forwards; }
+.city-section.active { display: block; }
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── HERO ───────────────────────────────────────────────── */
+.city-hero {
+  position: relative;
+  height: 340px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+.city-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.45) saturate(1.2);
+  transition: opacity .6s ease, transform 6s ease;
+}
+.city-hero-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 25% 30%, var(--city-accent) 0%, transparent 55%),
+    radial-gradient(circle at 80% 70%, var(--city-accent) 0%, transparent 60%),
+    linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+  opacity: 0.45;
+}
+.city-hero-fallback::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(45deg, transparent, transparent 28px, rgba(255,255,255,0.02) 28px, rgba(255,255,255,0.02) 30px);
+}
+.city-section.active .city-hero-img { transform: scale(1.04); }
+.city-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(13,13,13,1) 0%, rgba(13,13,13,0.3) 60%, transparent 100%);
+}
+.city-hero-gradient {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 60%;
+  background: linear-gradient(to top, var(--bg), transparent);
+}
+.city-hero-content {
+  position: relative;
+  z-index: 2;
+  padding: 32px 40px;
+  width: 100%;
+}
+.city-hero-content .label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--city-accent);
+  margin-bottom: 8px;
+  display: block;
+}
+.city-hero-content h2 {
+  font-family: var(--font-display);
+  font-size: clamp(44px, 6vw, 72px);
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+}
+.city-hero-content .dates-badge {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 5px 14px;
+  border: 1px solid var(--city-accent);
+  border-radius: 20px;
+  font-size: 12px;
+  color: var(--city-accent);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+/* ─── CONTENT AREA ──────────────────────────────────────── */
+.city-content {
+  padding: 0 40px 60px;
+  max-width: 1100px;
+}
+
+/* ─── SECTION LABEL ─────────────────────────────────────── */
+.section-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--city-accent);
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ─── DAY CARDS ──────────────────────────────────────────── */
+.days-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+}
+.day-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: transform .2s, box-shadow .2s;
+}
+.day-card.visible { opacity: 1; transform: translateY(0); }
+.day-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+}
+.day-card-band {
+  position: relative;
+  height: 150px;
+  background:
+    linear-gradient(135deg, var(--city-accent) 0%, var(--city-accent-dark, var(--city-accent)) 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.day-card-band::before {
+  content: attr(data-day);
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: 140px;
+  font-weight: 900;
+  color: rgba(0,0,0,0.2);
+  line-height: 1;
+  letter-spacing: -4px;
+  top: -18px;
+  right: 14px;
+  z-index: 1;
+}
+.day-card-band::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 30% 50%, rgba(255,255,255,0.15), transparent 60%),
+    repeating-linear-gradient(45deg, transparent, transparent 12px, rgba(0,0,0,0.04) 12px, rgba(0,0,0,0.04) 14px);
+}
+.day-card-icon {
+  position: relative;
+  z-index: 2;
+  font-size: 40px;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3));
+}
+.day-card-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .55s ease;
+  filter: brightness(0.7) saturate(1.05);
+  z-index: 3;
+}
+.day-card-photo.loaded { opacity: 1; }
+.day-card-photo + .day-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.45) 0%, transparent 60%);
+  z-index: 4;
+  opacity: 0;
+  transition: opacity .5s;
+}
+.day-card-photo.loaded + .day-card-overlay { opacity: 1; }
+.day-card-photo.loaded ~ .day-card-icon,
+.day-card-photo.loaded ~ * .day-card-icon {
+  opacity: 0;
+}
+.day-card-band.has-photo::before { display: none; }
+.day-card-band.has-photo .day-card-icon { display: none; }
+.day-card-badge {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 5;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-radius: 20px;
+  color: #fff;
+  opacity: 0;
+  transition: opacity .5s;
+}
+.day-card-band.has-photo .day-card-badge { opacity: 1; }
+.day-card-body { padding: 18px; }
+.day-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.day-number {
+  flex-shrink: 0;
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  background: var(--city-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #000;
+  letter-spacing: -0.5px;
+}
+.day-meta { flex: 1; }
+.day-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+.day-date {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  letter-spacing: 0.3px;
+}
+.activities { list-style: none; }
+.activities li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.activities li:last-child { border-bottom: none; }
+.activities li .time {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--city-accent);
+  letter-spacing: 0.5px;
+  padding-top: 1px;
+  min-width: 48px;
+}
+.activities li .act-text { flex: 1; }
+.activities li .act-text strong { color: var(--text); font-weight: 600; }
+.highlight-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--city-accent);
+  color: #000;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+
+/* ─── TRANSPORT ──────────────────────────────────────────── */
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+.info-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.info-card h4 {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--city-accent);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.transport-list { list-style: none; }
+.transport-list li {
+  font-size: 15px;
+  color: var(--text-muted);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  line-height: 1.5;
+}
+.transport-list li:last-child { border-bottom: none; }
+.transport-list li strong { color: var(--text); }
+
+/* ─── CHECKLIST ──────────────────────────────────────────── */
+.checklist-section { margin-bottom: 40px; }
+.checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.check-item:hover { background: var(--surface2); }
+.check-item.checked {
+  background: var(--surface2);
+  border-color: var(--city-accent);
+  opacity: 0.7;
+}
+.check-item input[type="checkbox"] {
+  flex-shrink: 0;
+  width: 16px; height: 16px;
+  accent-color: var(--city-accent);
+  cursor: pointer;
+  margin-top: 2px;
+}
+.check-item label {
+  font-size: 15px;
+  color: var(--text-muted);
+  cursor: pointer;
+  line-height: 1.5;
+  flex: 1;
+}
+.check-item.checked label {
+  text-decoration: line-through;
+  color: var(--text-dim);
+}
+.check-item label strong { color: var(--text); font-weight: 600; }
+
+/* ─── HAMBURGER (mobile) ─────────────────────────────────── */
+#hamburger {
+  display: none;
+  position: fixed;
+  top: 14px; left: 14px;
+  z-index: 300;
+  background: rgba(22,22,22,0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 13px;
+  cursor: pointer;
+  flex-direction: column;
+  gap: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+#hamburger span {
+  display: block;
+  width: 20px; height: 2px;
+  background: var(--text);
+  border-radius: 1px;
+  transition: transform .2s, opacity .2s;
+}
+#hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+#hamburger.open span:nth-child(2) { opacity: 0; }
+#hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+#overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 99;
+}
+#overlay.visible { display: block; }
+
+/* ─── RESPONSIVE ─────────────────────────────────────────── */
+@media (max-width: 900px) {
+  :root { --sidebar-w: 100vw; }
+  #sidebar {
+    transform: translateX(-100%);
+    transition: transform .3s ease;
+    z-index: 200;
+    width: min(320px, 85vw);
+  }
+  #search-results { width: min(320px, 85vw); }
+  #sidebar.open { transform: translateX(0); }
+  #main { margin-left: 0; padding-top: 60px; }
+  #hamburger { display: flex; }
+  .city-content { padding: 0 16px 60px; max-width: 100%; }
+  .city-hero { height: 240px; }
+  .city-hero-content { padding: 20px 16px; }
+  .city-hero-content h2 { font-size: clamp(32px, 8vw, 48px); }
+  .city-hero-content .label { font-size: 10px; letter-spacing: 2px; }
+  .days-grid { grid-template-columns: 1fr; gap: 14px; }
+  .info-grid { grid-template-columns: 1fr; gap: 12px; }
+  .checklist-grid { grid-template-columns: 1fr; }
+  .day-card-band { height: 140px; }
+  .day-card-band::before { font-size: 110px; }
+  .day-card-icon { font-size: 34px; }
+  .day-card-body { padding: 14px; }
+  .day-title { font-size: 15px; }
+  .activities li { font-size: 13px; }
+  .activities li .time { min-width: 40px; font-size: 10px; }
+  .info-card { padding: 16px; }
+  .section-label { font-size: 9px; letter-spacing: 2px; }
+  .check-item { padding: 14px; }
+  .check-item input[type="checkbox"] { width: 20px; height: 20px; }
+  #hamburger { padding: 12px 14px; }
+  #hamburger span { width: 22px; }
+  #sidebar-header { padding: 18px 18px 14px; padding-left: 60px; }
+  .city-btn { padding: 14px 20px; font-size: 14px; }
+  .city-btn .city-icon { font-size: 20px; }
+}
+@media (max-width: 480px) {
+  .city-hero { height: 200px; }
+  .city-content { padding: 0 12px 40px; }
+  .day-card-body { padding: 12px; }
+}
+@media (hover: none) {
+  .day-card:hover { transform: none; box-shadow: none; }
+  .city-btn:hover::before { transform: scaleY(0); }
+}
+
+/* ─── SCROLLBAR ──────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ─── TODAY BADGE ────────────────────────────────────────── */
+.today-badge {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #ff3b3b;
+  color: #fff;
+  margin-left: 6px;
+  vertical-align: middle;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+</style>
+</head>
+<body>
+
+<button id="hamburger" aria-label="Menu">
+  <span></span><span></span><span></span>
+</button>
+<div id="overlay"></div>
+
+<nav id="sidebar">
+  <div id="sidebar-header">
+    <h1>USA &amp; Mexico 2026</h1>
+    <p>8 Cities · 59 Days</p>
+  </div>
+  <div id="search-wrap">
+    <input id="search" type="text" placeholder="Search activities…" autocomplete="off">
+    <div id="search-results"></div>
+  </div>
+  <div id="city-list"></div>
+  <div id="sidebar-footer">Built with ❤ for the adventure<br><span>Feb 25 – Apr 25, 2026</span></div>
+</nav>
+
+<main id="main"></main>
+
+<script>
+// ─── DAY → WIKIPEDIA LANDMARK MAP ────────────────────────────────────────
+// Each day in the trip gets its own location-accurate Wikipedia photo.
+const DAY_WIKI = {
+  // Los Angeles
+  'la-1': 'Hollywood_Sign',
+  'la-2': 'Universal_Studios_Hollywood',
+  'la-3': 'Warner_Bros._Studios,_Burbank',
+  'la-4': 'Venice,_Los_Angeles',
+  'la-5': 'Crypto.com_Arena',
+  'la-6': 'Petersen_Automotive_Museum',
+  'la-7': 'Silver_Lake,_Los_Angeles',
+  'la-8': 'Hollywood_Boulevard',
+  // Las Vegas
+  'vegas-1': 'Las_Vegas_Arts_District',
+  'vegas-2': 'Sphere_(venue)',
+  'vegas-3': 'Fremont_Street_Experience',
+  'vegas-4': 'Grand_Canyon',
+  'vegas-5': 'Stratosphere_Las_Vegas',
+  'vegas-6': 'Welcome_to_Fabulous_Las_Vegas_sign',
+  // San Francisco
+  'sf-0': 'San_Francisco_International_Airport',
+  'sf-1': 'Coit_Tower',
+  'sf-2': 'Alcatraz_Island',
+  'sf-3': 'Golden_Gate_Bridge',
+  'sf-4': 'Haight-Ashbury',
+  'sf-5': 'Twin_Peaks_(San_Francisco)',
+  'sf-6': 'Muir_Woods_National_Monument',
+  'sf-7': 'San_Francisco_Ferry_Building',
+  // Chicago
+  'chicago-1': 'Cloud_Gate',
+  'chicago-2': 'Chicago_River',
+  'chicago-3': 'Field_Museum',
+  'chicago-4': 'Navy_Pier',
+  'chicago-5': 'Wicker_Park,_Chicago',
+  'chicago-6': 'Museum_of_Science_and_Industry',
+  'chicago-7': 'Willis_Tower',
+  'chicago-8': 'Chicago_Loop',
+  'chicago-9': "O'Hare_International_Airport",
+  // Boston
+  'boston-1': 'Chinatown,_Boston',
+  'boston-2': 'Freedom_Trail',
+  'boston-3': 'Harvard_University',
+  'boston-4': 'Fenway_Park',
+  'boston-5': 'Seaport,_Boston',
+  'boston-6': 'South_Station',
+  // New York
+  'nyc-1': 'Times_Square',
+  'nyc-2': 'One_World_Trade_Center',
+  'nyc-3': 'Hudson_Yards,_Manhattan',
+  'nyc-4': 'Central_Park',
+  'nyc-5': 'Brooklyn_Bridge',
+  'nyc-6': 'Madison_Square_Garden',
+  'nyc-7': 'SoHo,_Manhattan',
+  'nyc-8': 'American_Museum_of_Natural_History',
+  'nyc-9': 'John_F._Kennedy_International_Airport',
+  // Miami
+  'miami-1': 'South_Beach',
+  'miami-2': 'Vizcaya_Museum_and_Gardens',
+  'miami-3': 'Wynwood_Walls',
+  'miami-4': 'Lincoln_Road',
+  'miami-5': 'Everglades_National_Park',
+  'miami-6': 'Sawgrass_Mills',
+  'miami-7': 'Brickell',
+  'miami-8': 'Miami_International_Airport',
+  // Cancún
+  'cancun-1': 'Cancún',
+  'cancun-2': 'Isla_Mujeres',
+  'cancun-3': 'Chichen_Itza',
+  'cancun-4': 'Xcaret_Park',
+  'cancun-5': 'La_Isla_Shopping_Village',
+  'cancun-6': 'Tulum',
+  'cancun-7': 'Coco_Bongo',
+  'cancun-8': 'Xel-Há_Park',
+  'cancun-9': 'Nichupté_Lagoon',
+  'cancun-10': 'Mercado_28',
+  'cancun-11': 'Cancún_International_Airport',
+};
+
+// In-memory cache so we don't re-fetch on city switches
+const WIKI_CACHE = new Map();
+
+async function fetchWikiImage(title) {
+  if (!title) return null;
+  if (WIKI_CACHE.has(title)) return WIKI_CACHE.get(title);
+  try {
+    const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}?redirect=true`;
+    const r = await fetch(url);
+    if (!r.ok) { WIKI_CACHE.set(title, null); return null; }
+    const data = await r.json();
+    const src = data.originalimage?.source || data.thumbnail?.source || null;
+    WIKI_CACHE.set(title, src);
+    return src;
+  } catch (e) {
+    WIKI_CACHE.set(title, null);
+    return null;
+  }
+}
+
+// ─── DATA ───────────────────────────────────────────────────────────────
+const cities = [
+  {
+    id: 'la',
+    name: 'Los Angeles',
+    emoji: '🌴',
+    accent: '#F5A623',
+    dates: 'Feb 25 – Mar 4',
+    datesShort: 'Feb 25 – Mar 4',
+    wiki: 'Hollywood,_Los_Angeles',
+    days: [
+      {
+        n: 1, date: '25/2 (Wed)', title: 'Landing on Hollywood Blvd',
+        img: 'hollywood,los-angeles',
+        activities: [
+          { time: '13:00', text: 'Arrive at hostel on Hollywood Blvd, drop bags' },
+          { time: '13:30', text: '<strong>Hollywood Walk of Fame</strong> — stroll, handprints at TCL Chinese Theatre' },
+          { time: '14:30', text: '<strong>Madame Tussauds</strong> — wax museum next to TCL (light & fun opener)' },
+          { time: '16:00', text: '<strong>Griffith Observatory</strong> — sunset views over the city & the Hollywood Sign', tag: 'MUST' },
+          { time: 'Eve', text: 'Burgers at <strong>In-N-Out</strong> (Sunset Blvd branch) or a local bar' },
+        ],
+        transport: 'Everything walkable on the Blvd. Metro Red Line (B) to Vermont/Sunset → DASH Observatory bus to Griffith.'
+      },
+      {
+        n: 2, date: '26/2 (Thu)', title: 'Universal Studios — Adrenaline Day',
+        img: 'universal-studios',
+        activities: [
+          { time: '08:30', text: '<strong>Universal Studios Hollywood</strong> — start with Studio Tour, then Harry Potter, Jurassic, Mario', tag: 'BOOK' },
+          { time: '18:00', text: 'Dinner at <strong>Universal CityWalk</strong> — the attached outdoor mall' },
+          { time: '20:00', text: '<strong>The Baked Potato</strong> jazz club (Studio City) — jazz + beer + loaded potatoes' },
+        ],
+        transport: 'Metro Red Line B → Universal/Studio City station (1 stop from Hollywood), free shuttle to park. Uber to jazz club.'
+      },
+      {
+        n: 3, date: '27/2 (Fri)', title: 'Behind the Scenes & Streetwear',
+        img: 'warner-bros-studio',
+        activities: [
+          { time: '09:00', text: '<strong>Warner Bros. Studio Tour</strong> (Burbank) — best studio tour in LA. <span class="highlight-tag">Book Ahead</span>' },
+          { time: '13:00', text: '<strong>Melrose Ave & Fairfax</strong> — Flight Club, Supreme, vintage & streetwear' },
+          { time: '16:00', text: 'Chill shopping around Melrose' },
+          { time: 'Eve', text: '<strong>The Comedy Store</strong> (Sunset Strip) — stand-up show' },
+        ],
+        transport: 'Uber to Warner Bros. Uber Melrose. Short Uber to Sunset Strip.'
+      },
+      {
+        n: 4, date: '28/2 (Sat)', title: 'Beach, Venice & Beverly Hills',
+        img: 'santa-monica,venice-beach',
+        activities: [
+          { time: '10:00', text: '<strong>Santa Monica Pier</strong> — quick spin for the vibe' },
+          { time: '11:00', text: '<strong>Third Street Promenade</strong> — massive open-air mall by the ocean' },
+          { time: '12:00', text: 'Illusions Museum' },
+          { time: '13:00', text: '<strong>Venice Beach</strong> by bike — skate park, Muscle Beach, the canals', tag: 'RIDE' },
+          { time: '14:30', text: '<strong>Venice Canals</strong> — walk through' },
+          { time: '15:15', text: '<strong>Abbot Kinney Blvd</strong> — coolest street, boutiques & coffee' },
+          { time: '17:00', text: 'Bus back to Hollywood, stop at <strong>Rodeo Drive</strong> for the 40-min flex' },
+        ],
+        transport: 'Metro Red → Downtown → Expo Line (E) to Santa Monica. Bus 720/4 return via Beverly Hills.'
+      },
+      {
+        n: 5, date: '1/3 (Sun)', title: 'Lakers Game Day',
+        img: 'downtown-los-angeles',
+        activities: [
+          { time: '08:30', text: '<strong>Runyon Canyon Hike</strong> — short trail near Hollywood, great views' },
+          { time: '12:30', text: '<strong>Grand Central Market</strong> Downtown — legendary LA food hall' },
+          { time: '14:00', text: '<strong>Arts District</strong> — Angel City Brewery + murals' },
+          { time: '16:30', text: '<strong>L.A. Live</strong> — pre-game atmosphere zone' },
+          { time: '18:30', text: '<strong>Lakers @ Crypto.com Arena</strong>', tag: 'BOOK' },
+          { time: 'Night', text: 'Safe Metro home — packed with fans' },
+        ],
+        transport: 'Metro Red Line B → Pershing Square for Downtown. Walk or Metro to arena (Pico station).'
+      },
+      {
+        n: 6, date: '2/3 (Mon)', title: 'Cars & Cinema Museums',
+        img: 'los-angeles,museum',
+        activities: [
+          { time: '10:00', text: '<strong>Petersen Automotive Museum</strong> — F1 cars, movie cars, classics. Full floor', tag: 'MUST' },
+          { time: '12:30', text: '<strong>Academy Museum of Motion Pictures</strong> — 5 min walk, see the original Death Star' },
+          { time: '15:00', text: '<strong>The Grove & Farmers Market</strong> — late lunch in the farmers market' },
+          { time: '16:30', text: 'Quick photo at <strong>LACMA Urban Light</strong> (the lamp forest) on the way back' },
+          { time: 'Eve', text: '<strong>West Hollywood (WeHo)</strong> — party destination, best bars & nightlife' },
+        ],
+        transport: 'Bus 217 from Hollywood/Highland goes right there. Uber/cab to WeHo.'
+      },
+      {
+        n: 7, date: '3/3 (Tue)', title: 'Chill Day — Silver Lake Vibes',
+        img: 'silver-lake,los-angeles',
+        activities: [
+          { time: '10:00', text: '<strong>Silver Lake neighborhood</strong> — Tel Aviv of LA. Best coffee, vintage shops, young crowd' },
+          { time: '12:00', text: '<strong>Echo Park Lake</strong> — paddleboat on the lake, skyline + sunset backdrop' },
+          { time: '16:00', text: 'Back to Hollywood for packing' },
+          { time: 'Eve', text: 'Farewell dinner — maybe a steak at <strong>Musso & Frank</strong> (iconic Hollywood spot)' },
+        ],
+        transport: 'Uber or bus to Silver Lake.'
+      },
+      {
+        n: 8, date: '4/3 (Wed)', title: 'Pack Up & Depart to Las Vegas',
+        img: 'los-angeles,road-trip',
+        activities: [
+          { time: '10:00', text: 'Breakfast at <strong>Mel\'s Drive-In</strong> (next to hostel) — classic American diner' },
+          { time: '11:30', text: 'Visit <strong>Amoeba Music</strong> — legendary music shop on Hollywood Blvd' },
+          { time: '12:30', text: 'Grab road snacks & water (Trader Joe\'s or 7-Eleven)' },
+          { time: '13:30', text: '<strong>Bus to Las Vegas</strong> — depart Hollywood' },
+        ],
+        transport: 'FlixBus or Greyhound from Hollywood. ~5 hrs to Las Vegas.'
+      },
+    ],
+    transport: [
+      { mode: 'Metro Red Line (B)', detail: 'Main east-west backbone through Hollywood & Downtown' },
+      { mode: 'Expo Line (E)', detail: 'Hollywood → Santa Monica via Downtown' },
+      { mode: 'DASH Observatory Bus', detail: 'Free/cheap shuttle Vermont/Sunset → Griffith' },
+      { mode: 'Bus 720/4', detail: 'Santa Monica ↔ Hollywood, stops at Beverly Hills' },
+      { mode: 'TAP Card App', detail: 'Download for contactless Metro & bus payments' },
+      { mode: 'Uber', detail: 'Best for late nights, WeHo, and cross-city jumps' },
+    ],
+    checklist: [
+      { id: 'la-1', text: '<strong>Book tickets:</strong> Universal Studios — weeks ahead in busy periods' },
+      { id: 'la-2', text: '<strong>Book tickets:</strong> Warner Bros. Studio Tour — must book in advance' },
+      { id: 'la-3', text: '<strong>Book tickets:</strong> Lakers game @ Crypto.com Arena' },
+      { id: 'la-4', text: '<strong>Download apps:</strong> Uber, Google Maps, TAP (Metro payments)' },
+      { id: 'la-5', text: 'Dress code: Warner Bros is outdoor walking — wear comfortable shoes' },
+      { id: 'la-6', text: 'Check Shabbat dinner option — Chabad or host family on Friday night' },
+    ]
+  },
+  {
+    id: 'vegas',
+    name: 'Las Vegas',
+    emoji: '🎰',
+    accent: '#B44FD4',
+    dates: 'Mar 4 – 9',
+    datesShort: 'Mar 4 – 9',
+    wiki: 'Las_Vegas_Strip',
+    base: 'Sin City Hostel — Arts District (near the Strip)',
+    days: [
+      {
+        n: 1, date: '4/3 (Wed)', title: 'Arrival & First Night',
+        img: 'las-vegas,night',
+        activities: [
+          { time: '19:00', text: 'Arrive at Las Vegas bus terminal' },
+          { time: '19:30', text: 'Uber to hostel, check in, meet the lobby' },
+          { time: '20:30', text: 'Dinner in the <strong>Arts District</strong>: Esther\'s Kitchen (upscale Italian) / SoulBelly BBQ / The Good Wolf (local bar)' },
+          { time: 'Night', text: 'Early rest — big days ahead' },
+        ],
+        transport: 'Uber from bus station to hostel. Arts District is walkable.'
+      },
+      {
+        n: 2, date: '5/3 (Thu)', title: 'The Strip + The Sphere',
+        img: 'las-vegas-strip',
+        activities: [
+          { time: '10:00', text: 'Walk to <strong>The Deuce bus</strong> stop (Las Vegas Blvd at The Strat) — buy 3-day pass' },
+          { time: '11:00', text: 'Drop at Caesars Palace area — walk through the hotels: <strong>Caesars</strong> (fountains, sculptures) → <strong>Bellagio</strong> (indoor gardens, fountains outside)' },
+          { time: '13:00', text: 'Lunch: <strong>In-N-Out</strong> in The Linq / or <strong>Tacos El Gordo</strong> (famous & cheap tacos)' },
+          { time: '15:00', text: 'Strip walk & chill, pool if available at a nearby hotel' },
+          { time: '19:00', text: 'Dinner near The Venetian' },
+          { time: '21:30', text: '<strong>The Sphere</strong> — most talked-about show in the world', tag: 'BOOK' },
+          { time: 'Night', text: 'Deuce bus back to hostel (24/7)' },
+        ],
+        transport: 'The Deuce (bus on Las Vegas Blvd) — buy 3-day pass at the stop. Runs 24/7.'
+      },
+      {
+        n: 3, date: '6/3 (Fri)', title: 'Downtown & Illusions',
+        img: 'fremont-street,las-vegas',
+        activities: [
+          { time: '11:00', text: 'Coffee at <strong>Makers & Finders</strong> — best coffee in Vegas' },
+          { time: '13:00', text: 'Uber to <strong>Area 15</strong>' },
+          { time: '13:30', text: '<strong>Omega Mart by Meow Wolf</strong> — psychedelic surrealist supermarket experience', tag: 'BOOK' },
+          { time: '16:00', text: 'Back to hostel to freshen up' },
+          { time: '18:30', text: '<strong>The Mob Museum</strong> — evening tour through Mafia history + secret speakeasy bar in basement' },
+          { time: '20:30', text: '<strong>Fremont Street Experience</strong> — LED canopy shows, street performers' },
+          { time: '22:00', text: 'Bars on <strong>Fremont East</strong> (Commonwealth etc.)' },
+        ],
+        transport: 'Uber to Area 15. 5-min walk to Mob Museum. Walk to Fremont.'
+      },
+      {
+        n: 4, date: '7/3 (Sat)', title: 'Grand Canyon Day Trip',
+        img: 'grand-canyon',
+        activities: [
+          { time: '05:45', text: '<strong>Pickup from hostel area</strong> (usually from The Strat) — confirm exact point', tag: 'BOOK' },
+          { time: 'All day', text: '<strong>Grand Canyon South Rim</strong> + stop at <strong>Hoover Dam</strong> — most beautiful landscape in USA' },
+          { time: '20:00', text: 'Back in Vegas — exhausted but blown away' },
+          { time: 'Eve', text: 'Social night at hostel (Fri night energy, meet travellers)' },
+        ],
+        transport: 'Organized tour from Vegas (book through hostel or GetYourGuide). ~5 hrs each way.'
+      },
+      {
+        n: 5, date: '8/3 (Sun)', title: 'History & Action',
+        img: 'las-vegas,museum',
+        activities: [
+          { time: '10:00–11:00', text: 'Late start — brunch' },
+          { time: '13:00', text: 'Trip to Strip: <strong>New York New York</strong> roller coaster (optional)' },
+          { time: '14:30', text: '<strong>Ellis Island Casino</strong> — steak $10-15 + beer from the brewery, legendary value meal' },
+          { time: '16:30', text: '<strong>The STRAT Tower</strong> (Stratosphere) — Skypod observation deck, floor 108', tag: 'MUST' },
+          { time: '19:00', text: 'Back to hostel' },
+        ],
+        transport: 'Deuce bus all day.'
+      },
+      {
+        n: 6, date: '9/3 (Mon)', title: 'Departure Day — Go South',
+        img: 'las-vegas,airport',
+        activities: [
+          { time: '10:00', text: '<strong>Check out of hostel</strong> — handle bags (leave at Mandalay Bay / Luxor bell desk OR take with you)' },
+          { time: '11:00', text: '<strong>Shelby Heritage Center</strong> — free, Ford vs Ferrari, Mustang & Cobra factory. Near airport end of Strip' },
+          { time: '13:00', text: '<strong>Pinball Hall of Fame</strong> — 100s of real machines from the 50s onward, pay per play. Free entry' },
+          { time: '15:00', text: '<strong>Welcome to Fabulous Las Vegas Sign</strong> — right near Pinball, the famous photo op' },
+          { time: '16:00', text: 'Late lunch at <strong>Town Square</strong> (open-air mall near airport), restaurants like Yard House' },
+          { time: '17:30', text: 'Uber to airport (5 min)' },
+          { time: '20:00', text: 'Flight to San Francisco' },
+        ],
+        transport: 'Uber to airport. All south-end attractions cluster near the airport — physical progression.'
+      },
+    ],
+    transport: [
+      { mode: 'The Deuce Bus', detail: '24/7 bus on Las Vegas Blvd — buy 3-day pass to save money' },
+      { mode: 'Uber', detail: 'Arts District ↔ Strip, nightlife, off-strip locations' },
+      { mode: 'rideRTC App', detail: 'Buy Deuce pass digitally' },
+    ],
+    checklist: [
+      { id: 'vg-1', text: '<strong>Book The Sphere</strong> tickets in advance — sells out fast' },
+      { id: 'vg-2', text: '<strong>Book Omega Mart (Area 15)</strong> — time slot required' },
+      { id: 'vg-3', text: '<strong>Book Grand Canyon tour</strong> — through hostel or GetYourGuide' },
+      { id: 'vg-4', text: '<strong>Buy 3-day Deuce bus pass</strong> on arrival — saves serious money' },
+      { id: 'vg-5', text: 'Safety: don\'t walk dark areas between Strip & Arts District at night — Uber or bus' },
+      { id: 'vg-6', text: 'Buy a 6-pack of water for the room — Vegas air is extremely dry' },
+    ]
+  },
+  {
+    id: 'sf',
+    name: 'San Francisco',
+    emoji: '🌉',
+    accent: '#5B9BD5',
+    dates: 'Mar 9 – 16',
+    datesShort: 'Mar 9 – 16',
+    wiki: 'Golden_Gate_Bridge',
+    base: 'Green Tortoise Hostel — North Beach',
+    days: [
+      {
+        n: 0, date: '9/3 (Mon)', title: 'Arrival Night',
+        img: 'san-francisco,night',
+        activities: [
+          { time: 'Night', text: 'Land at SFO. Uber (best with luggage, ~$45) or BART to Montgomery St → short walk/cab to hostel' },
+          { time: 'Night', text: 'Check in. Sleep.' },
+        ],
+        transport: 'BART from SFO to Montgomery St, then Uber/walk. Uber direct is easier with bags.'
+      },
+      {
+        n: 1, date: '10/3 (Tue)', title: 'North Beach + Warriors Game',
+        img: 'san-francisco,neighborhood',
+        activities: [
+          { time: '09:30', text: 'Breakfast at hostel (usually included)' },
+          { time: '10:30', text: 'Explore <strong>North Beach</strong> (your neighborhood) — Italian cafes, City Lights bookstore' },
+          { time: '11:00', text: '<strong>Coit Tower</strong> — short uphill climb from hostel, insane free view of the city' },
+          { time: '12:00', text: 'Walk to <strong>Chinatown</strong> — Dragon Gate entrance 5 min away, dim sum lunch' },
+          { time: '14:00', text: 'Rest at hostel' },
+          { time: '17:00', text: 'Head to game' },
+          { time: '19:00', text: '<strong>Golden State Warriors vs. Chicago Bulls @ Chase Center</strong>', tag: 'BOOK' },
+          { time: '22:00', text: 'Return to hostel' },
+        ],
+        transport: 'Bus 30 or 45 to the Ferry Building → T-Third light rail to Chase Center.'
+      },
+      {
+        n: 2, date: '11/3 (Wed)', title: 'Alcatraz + Golden Gate',
+        img: 'alcatraz,san-francisco',
+        activities: [
+          { time: '09:00', text: '<strong>Alcatraz Island</strong> — ferry + audio tour. Book weeks ahead, sells out fast', tag: 'CRITICAL' },
+          { time: '13:00', text: '<strong>Fisherman\'s Wharf & Pier 39</strong> — sea lions on the docks (free)' },
+          { time: 'Lunch', text: '<strong>Boudin</strong> — clam chowder in a sourdough bread bowl. SF classic' },
+          { time: '15:00', text: '<strong>Lombard Street</strong> — the crookedest street in the world. Walk up.' },
+          { time: 'Eve', text: 'Pizza at <strong>Tony\'s Pizza Napoletana</strong> (next to hostel) — one of the best in the US' },
+        ],
+        transport: 'Ferry to Alcatraz from Pier 33. Everything else walkable from Wharf area.'
+      },
+      {
+        n: 3, date: '12/3 (Thu)', title: 'Bike the Bridge to Sausalito',
+        img: 'golden-gate-bridge,bicycle',
+        activities: [
+          { time: '10:00', text: 'Rent bikes at Fisherman\'s Wharf' },
+          { time: '11:00', text: 'Ride along the waterfront → Crissy Field → <strong>Golden Gate Bridge</strong>', tag: 'MUST' },
+          { time: '13:00', text: 'Cross into <strong>Sausalito</strong> — charming waterfront town, have the famous burger at <strong>Hamburgers</strong>' },
+          { time: '15:00', text: 'Take the <strong>Ferry</strong> back with your bike — stunning views' },
+          { time: 'Eve', text: 'Social night at hostel (free dinner usually, board games)' },
+        ],
+        transport: 'Self-powered + ferry return. Book bikes at Wharf.'
+      },
+      {
+        n: 4, date: '13/3 (Fri)', title: 'Haight & Golden Gate Park',
+        img: 'haight-ashbury,san-francisco',
+        activities: [
+          { time: '10:00', text: '<strong>Haight-Ashbury</strong> — where Flower Power started. Insane vintage shops, records, vibes' },
+          { time: '12:30', text: '<strong>Golden Gate Park</strong> — Japanese Tea Garden + bison (yes, real bison)' },
+          { time: '15:30', text: '<strong>Painted Ladies (Alamo Square)</strong> — the Full House houses, grab a beer on the grass' },
+          { time: 'Eve', text: 'Local bar in North Beach (Vesuvio Café — legendary Beat Generation spot)' },
+        ],
+        transport: 'Bus/MUNI to Haight. Walk through the park.'
+      },
+      {
+        n: 5, date: '14/3 (Sat)', title: 'Twin Peaks & Mission Burrito',
+        img: 'san-francisco,mission-district',
+        activities: [
+          { time: '10:00', text: 'Uber to <strong>Twin Peaks</strong> — highest viewpoint in the city, see everything (fog permitting)' },
+          { time: '12:00', text: 'Drop down to <strong>Mission District</strong>' },
+          { time: '12:30', text: '<strong>Mission Burrito</strong> — La Taqueria or El Farolito. Baby-head sized burrito. Non-negotiable.', tag: 'EAT' },
+          { time: '14:00', text: '<strong>Dolores Park</strong> — young crowd, music, sun on the grass. Friday energy.' },
+          { time: '16:00', text: 'Browse <strong>Valencia Street</strong> — indie shops' },
+          { time: 'Night', text: 'Bars: hostel pub crawl / Mission bars / Polk Street — very strong Fri night scene' },
+        ],
+        transport: 'Uber to Twin Peaks. Bus/Uber to Mission.'
+      },
+      {
+        n: 6, date: '15/3 (Sat)', title: 'Muir Woods + Cable Car',
+        img: 'muir-woods,redwood',
+        activities: [
+          { time: '09:00', text: '<strong>Muir Woods National Monument</strong> — ancient redwood forest, 100m tall trees', tag: 'BOOK' },
+          { time: 'Day', text: 'Walk through ancient silence. Pre-book shuttle or organized tour from the city (no Uber dropoff)' },
+          { time: '14:00', text: 'Return to SF' },
+          { time: '15:00', text: '<strong>Cable Car ride</strong> on Powell-Hyde line — iconic SF experience' },
+          { time: '15:00', text: 'Browse <strong>Union Square</strong>' },
+          { time: 'Eve', text: 'Saturday night on Broadway (North Beach) — bars & clubs next to hostel' },
+        ],
+        transport: 'Muir Woods Shuttle from Sausalito or organized tour. Cable Car on Powell-Hyde.'
+      },
+      {
+        n: 7, date: '16/3 (Sun)', title: 'Ferry Building & Departure',
+        img: 'ferry-building,san-francisco',
+        activities: [
+          { time: '10:00', text: '<strong>Ferry Building Marketplace</strong> — iconic Sunday market on the water, local cheeses & food' },
+          { time: '12:00', text: '<strong>Exploratorium</strong> (science museum if interested) or waterfront walk on the Embarcadero' },
+          { time: '15:00', text: '<strong>Palace of Fine Arts</strong> — huge Roman-style rotunda, great photos' },
+          { time: '17:00', text: 'Collect bags, hostel checkout' },
+          { time: '18:00', text: 'BART from Embarcadero or Montgomery → SFO' },
+        ],
+        transport: 'BART to SFO from Embarcadero or Montgomery St.'
+      },
+    ],
+    transport: [
+      { mode: 'MUNI Bus & Metro', detail: 'Download Clipper app on phone for contactless payment' },
+      { mode: 'Cable Car (Powell-Hyde)', detail: 'Most scenic SF transport — use Clipper card' },
+      { mode: 'BART', detail: 'Airport ↔ city, and regional trips' },
+      { mode: 'Uber/Lyft', detail: 'Best for Twin Peaks, late nights, and Muir Woods area' },
+      { mode: 'Bike rentals', detail: 'Fisherman\'s Wharf — for the Golden Gate → Sausalito ride' },
+    ],
+    checklist: [
+      { id: 'sf-1', text: '<strong>CRITICAL: Book Alcatraz NOW</strong> — sells out weeks in advance (City Cruises website)' },
+      { id: 'sf-2', text: '<strong>Warriors Game ticket</strong> — already have it?' },
+      { id: 'sf-3', text: '<strong>Book Muir Woods shuttle</strong> — from official site (Muir Woods) or organized tour. No Uber dropoff.' },
+      { id: 'sf-4', text: 'Layering system: SF is cold even in sun — sweatshirt + light jacket always in bag' },
+      { id: 'sf-5', text: 'Safety: Tenderloin & Market St center has homeless clusters — don\'t wander there alone at night. Your hostel (North Beach) is safe & fun.' },
+      { id: 'sf-6', text: '<strong>Download Clipper app</strong> — for all MUNI & bus payments' },
+    ]
+  },
+  {
+    id: 'chicago',
+    name: 'Chicago',
+    emoji: '🏙️',
+    accent: '#C0392B',
+    dates: 'Mar 17 – 25',
+    datesShort: 'Mar 17 – 25',
+    wiki: 'Chicago',
+    base: 'HI Chicago Hostel — The Loop (downtown)',
+    days: [
+      {
+        n: 1, date: '17/3 (Tue)', title: 'Arrival + St. Patrick\'s Day',
+        img: 'chicago,millennium-park',
+        activities: [
+          { time: 'Morning', text: 'Arrive from SF, check in to hostel' },
+          { time: '11:00', text: '<strong>Millennium Park</strong> (right across from hostel) — Cloud Gate "the Bean" + Crown Fountain' },
+          { time: '13:00', text: '<strong>Art Institute of Chicago</strong> — one of the world\'s best museums. Go for 2 hrs.', tag: 'MUST' },
+          { time: '15:30', text: '<strong>St. Patrick\'s Day atmosphere</strong> on Michigan Ave (17th March = official day) — bars packed green', tag: 'SPD' },
+          { time: 'Eve', text: 'Hostel lobby — big common areas, after a long travel day' },
+        ],
+        transport: 'Everything within 5-10 min walk of hostel.'
+      },
+      {
+        n: 2, date: '18/3 (Wed)', title: 'Architecture & the River',
+        img: 'chicago,river-architecture',
+        activities: [
+          { time: '10:00', text: '<strong>Chicago Architecture River Cruise</strong> — mandatory. Walk to river (15 min), book Chicago Architecture Center tour', tag: 'BOOK' },
+          { time: '12:00', text: '<strong>Chicago Riverwalk</strong> — stroll the waterfront promenade after the boat' },
+          { time: '13:30', text: '<strong>Portillo\'s</strong> — order Italian Beef Sandwich (dipped) + Chocolate Cake Shake', tag: 'EAT' },
+          { time: '15:00', text: '<strong>Magnificent Mile</strong> — short browse of the main shopping boulevard' },
+          { time: 'Eve', text: 'Gangsters & Ghosts evening tour (departs from River North area)' },
+        ],
+        transport: '15-min walk north from hostel to river. All walkable.'
+      },
+      {
+        n: 3, date: '19/3 (Thu)', title: 'Museum Campus',
+        img: 'chicago,museum-campus',
+        activities: [
+          { time: '10:00', text: '<strong>Field Museum</strong> — massive natural history museum on the lakefront. Dinosaurs.', tag: 'MUST' },
+          { time: '13:00', text: '<strong>Adler Planetarium viewpoint</strong> — the path to the planetarium gives the best Chicago skyline photo' },
+          { time: '15:00', text: 'Walk back via <strong>Buckingham Fountain</strong> (the huge one)' },
+          { time: 'Eve', text: '<strong>Buddy Guy\'s Legends</strong> — legendary blues club, 1 block from hostel. Live blues, Soul Food, beer.', tag: 'MUST' },
+        ],
+        transport: 'Walk south or short Uber to Museum Campus.'
+      },
+      {
+        n: 4, date: '20/3 (Fri)', title: 'North Side & Navy Pier',
+        img: 'navy-pier,chicago',
+        activities: [
+          { time: '10:00', text: '<strong>360 Chicago (John Hancock Center)</strong> — 94th floor observation, do the Tilt window experience, great morning views' },
+          { time: '12:00', text: '<strong>Navy Pier</strong> — walk to the lake, giant Ferris wheel, street food' },
+          { time: '15:00', text: 'Back to Magnificent Mile for shopping (Uniqlo, Nike, etc.)' },
+          { time: 'Eve', text: '<strong>Deep Dish Pizza</strong> — Lou Malnati\'s or Giordano\'s. Order deep dish, obviously.', tag: 'EAT' },
+        ],
+        transport: 'Walk north from Loop. Navy Pier is east walk from Mag Mile.'
+      },
+      {
+        n: 5, date: '21/3 (Sat)', title: 'West Side — Wicker Park',
+        img: 'wicker-park,chicago',
+        activities: [
+          { time: '11:00', text: '<strong>Blue Line → Damen station → Wicker Park</strong> — records, vintage, coffee shops' },
+          { time: 'Afternoon', text: 'Browse the neighborhood, lunch at <strong>Small Cheval</strong> (great burgers) or a local brewery (Revolution Brewing)' },
+          { time: '14:00', text: 'Continue to <strong>Logan Square</strong> (next few stops on Blue Line) — even more artsy' },
+          { time: 'Night', text: 'Sat night: stay out west (best Chicago nightlife for non-tourists) or Blue Line back downtown' },
+        ],
+        transport: 'Blue Line from hostel — walk 2 min to station, Damen stop for Wicker Park.'
+      },
+      {
+        n: 6, date: '22/3 (Sun)', title: 'Far South + Science Museum',
+        img: 'chicago,science-museum',
+        activities: [
+          { time: '10:00', text: '<strong>Museum of Science and Industry</strong> (Hyde Park) — most impressive museum in Chicago. German U-boat submarine inside.', tag: 'MUST' },
+          { time: '14:00', text: 'Return to downtown' },
+          { time: '16:00', text: '<strong>Willis Tower Skydeck</strong> (Loop) — step out on the glass Ledge boxes. Closer to Mon/Tue = less crowded.' },
+          { time: 'Eve', text: '<strong>United Center</strong> — if Bulls (NBA) or Blackhawks (NHL) game is on, go. Otherwise free evening.' },
+        ],
+        transport: 'Uber or Express Bus to Hyde Park Museum. Willis Tower is walking from hostel.'
+      },
+      {
+        n: 7, date: '23/3 (Mon)', title: 'Loop Wind-Down',
+        img: 'chicago,state-street',
+        activities: [
+          { time: 'Morning', text: 'Final shopping on <strong>State Street</strong> (next to hostel)' },
+          { time: 'Midday', text: 'Last walk on the <strong>Riverwalk</strong>' },
+          { time: 'Eve', text: 'Farewell dinner — try <strong>Harry Caray\'s</strong> (steak, legendary Chicago steakhouse)' },
+        ],
+        transport: 'All walkable from Loop.'
+      },
+      {
+        n: 8, date: '24/3 (Tue)', title: 'Buffer Day',
+        img: 'chicago,lake',
+        activities: [
+          { time: 'All day', text: 'Catch anything you missed, or revisit a favorite spot' },
+        ],
+        transport: 'CTA weekly pass still valid.'
+      },
+      {
+        n: 9, date: '25/3 (Wed)', title: 'Fly to Boston',
+        img: 'chicago,airport',
+        activities: [
+          { time: 'Morning', text: 'Blue Line from hostel → O\'Hare International Airport (direct line)' },
+          { time: '', text: 'Note: March Chicago is the Windy City + St. Patrick\'s Day capital. The Green River dyeing & parade usually happen the Saturday before March 17.' },
+        ],
+        transport: 'Blue Line from nearest station to hostel → O\'Hare Airport (ORD) direct.'
+      },
+    ],
+    transport: [
+      { mode: 'CTA Blue Line', detail: 'Hostel → O\'Hare, Wicker Park, Logan Square (buy 7-day pass)' },
+      { mode: 'CTA Red/Green/Orange Lines', detail: 'Loop ↔ Wrigleyville, South Side, Museum Campus area' },
+      { mode: 'CTA Bus', detail: 'Museum Campus: walk or short ride from Loop' },
+      { mode: '7-Day CTA Pass', detail: 'Covers all buses + trains — buy at any station' },
+      { mode: 'Uber', detail: 'Hyde Park (Museum of Science), United Center' },
+    ],
+    checklist: [
+      { id: 'ch-1', text: '<strong>Very warm coat, gloves, scarf</strong> — March Chicago wind is brutal (Windy City is real)' },
+      { id: 'ch-2', text: '<strong>Book Architecture River Cruise</strong> in advance (Chicago Architecture Center)' },
+      { id: 'ch-3', text: '<strong>Book Skydeck / 360 Chicago</strong> ahead for timed entry' },
+      { id: 'ch-4', text: '<strong>Check Bulls/Blackhawks schedule</strong> — grab a game if on' },
+      { id: 'ch-5', text: '<strong>Buy 7-day CTA pass</strong> at first station (covers all buses & trains)' },
+      { id: 'ch-6', text: 'St. Patrick\'s Day (17/3) = official party day — green river & parade are usually the Saturday before' },
+    ]
+  },
+  {
+    id: 'boston',
+    name: 'Boston',
+    emoji: '🍀',
+    accent: '#27AE60',
+    dates: 'Mar 25 – 30',
+    datesShort: 'Mar 25 – 30',
+    wiki: 'Boston',
+    base: 'HI Boston Hostel — Chinatown / Theater District',
+    days: [
+      {
+        n: 1, date: '25/3 (Wed)', title: 'Arrival + Chinatown',
+        img: 'boston,chinatown',
+        activities: [
+          { time: 'Midday', text: 'Land from Chicago. Take Silver Line bus from airport — free!' },
+          { time: '13:00', text: 'Check in to HI Boston' },
+          { time: '13:30', text: '<strong>Chinatown</strong> — you\'re in the middle of it. Gourmet Dumpling House or Dumpling Cafe — cheap, fast, incredible', tag: 'EAT' },
+          { time: '15:00', text: '<strong>Boston Common & Public Garden</strong> — 1 min from hostel, America\'s oldest public park, swan boats, bronze ducks' },
+          { time: 'Eve', text: 'Browse <strong>Downtown Crossing</strong> shopping area (adjacent to hostel)' },
+        ],
+        transport: 'Silver Line SL1 from Logan Airport → South Station. Free from airport. Green or Red Line to hostel.'
+      },
+      {
+        n: 2, date: '26/3 (Thu)', title: 'Freedom Trail + North End',
+        img: 'freedom-trail,boston',
+        activities: [
+          { time: '09:30', text: '<strong>Freedom Trail</strong> — starts right at Boston Common. Follow the red brick line through 16 historic sites.', tag: 'MUST' },
+          { time: '12:00', text: '<strong>Quincy Market / Faneuil Hall</strong> — historic food market on the trail' },
+          { time: 'Lunch', text: '<strong>Lobster Roll</strong> or <strong>Clam Chowder in a bread bowl</strong> — Boston laws', tag: 'EAT' },
+          { time: '14:00', text: '<strong>North End</strong> — Boston\'s Little Italy, narrow streets, garlic & basil smells' },
+          { time: 'Dessert', text: '<strong>Mike\'s Pastry</strong> — cannoli with the blue-striped box. The line is long, it\'s worth it.', tag: 'EAT' },
+          { time: '16:00', text: '<strong>Long Wharf</strong> — walk to the harbor, see the water' },
+        ],
+        transport: 'Walk the Freedom Trail (2.5 miles, flat). Everything in this section is walkable.'
+      },
+      {
+        n: 3, date: '27/3 (Fri)', title: 'Harvard + MIT + Celtics',
+        img: 'harvard,cambridge',
+        activities: [
+          { time: '10:00', text: 'Red Line from Park St → <strong>Harvard Square</strong>' },
+          { time: '10:30', text: '<strong>Harvard University campus</strong> — walk the old quad, touch John Harvard\'s shoe (good luck)' },
+          { time: '13:00', text: '2 stops east → <strong>MIT campus</strong> — completely different vibe, robots, weird buildings, the Great Dome' },
+          { time: '16:00', text: 'Rest & prep for game' },
+          { time: '18:30', text: 'Head to TD Garden' },
+          { time: 'Pre-game', text: 'Beer at <strong>The Fours</strong> or Causeway St bar — insane atmosphere' },
+          { time: '19:30', text: '<strong>Boston Celtics vs. Atlanta Hawks @ TD Garden</strong>', tag: 'BOOK' },
+        ],
+        transport: 'Red Line: Park St → Harvard Square (20 min). MIT is 2 stops back. Walk/Green Line to TD Garden.'
+      },
+      {
+        n: 4, date: '28/3 (Sat)', title: 'Fenway + Back Bay',
+        img: 'fenway-park,boston',
+        activities: [
+          { time: '10:00', text: '<strong>Fenway Park Tour</strong> — oldest ballpark in America. You don\'t need to like baseball. The tour is excellent.', tag: 'MUST' },
+          { time: '12:00', text: 'Lunch in the Fenway area — tons of sports bars (like <strong>Bleacher Bar</strong> — inside the park wall)' },
+          { time: '14:00', text: '<strong>Museum of Fine Arts (MFA)</strong>' },
+          { time: '16:00', text: '<strong>Newbury Street</strong> — most beautiful street in Boston, boutiques, brownstones, cafes' },
+          { time: '18:00', text: '<strong>Boston Public Library</strong> — looks like a palace inside, must walk in' },
+          { time: 'Eve', text: 'Prudential Center Skywalk (if open) or Back Bay bar hop' },
+        ],
+        transport: 'Green Line (B/C/D) to Fenway. Walk the Back Bay neighborhood.'
+      },
+      {
+        n: 5, date: '29/3 (Sun)', title: 'Seaport District',
+        img: 'boston,seaport',
+        activities: [
+          { time: '11:00', text: 'Slow morning, late brunch' },
+          { time: '12:00', text: 'Walk to <strong>Seaport District</strong> — Boston\'s modern waterfront development, glass & water' },
+          { time: '13:00', text: '<strong>Boston Tea Party Ships & Museum</strong> — interactive, throw boxes of tea into the harbor', tag: 'FUN' },
+          { time: '15:00', text: '<strong>Trillium Brewing Company</strong> — one of Boston\'s best craft breweries, huge open space', tag: 'EAT' },
+          { time: '17:00', text: 'Walk back via <strong>Rose Kennedy Greenway</strong> — beautiful linear park' },
+          { time: 'Eve', text: 'Farewell dinner in <strong>Chinatown</strong> — hot pot or dumplings' },
+        ],
+        transport: 'Walk from hostel to Seaport (~20 min) or Silver Line bus.'
+      },
+      {
+        n: 6, date: '30/3 (Mon)', title: 'Depart to New York',
+        img: 'boston,south-station',
+        activities: [
+          { time: 'Morning', text: 'Check out' },
+          { time: '', text: 'Take Amtrak or BoltBus to New York Penn Station (~4 hrs)' },
+        ],
+        transport: 'South Station → Penn Station NYC by Amtrak (book ahead) or BoltBus.'
+      },
+    ],
+    transport: [
+      { mode: 'Silver Line SL1', detail: 'Logan Airport → South Station (FREE from airport)' },
+      { mode: 'MBTA Red Line', detail: 'Park St ↔ Harvard Square, Cambridge' },
+      { mode: 'MBTA Green Line', detail: 'Back Bay, Fenway, Copley' },
+      { mode: 'Walk', detail: 'Boston is tiny — most things are walkable from the hostel' },
+      { mode: 'T Day/Week Pass', detail: 'Buy at any station for unlimited subway + bus' },
+    ],
+    checklist: [
+      { id: 'bo-1', text: '<strong>CRITICAL: Book Alcatraz</strong> — wait, wrong city. Book <strong>Celtics tickets</strong> in advance' },
+      { id: 'bo-2', text: '<strong>Silver Line is FREE from the airport</strong> — do NOT take a cab' },
+      { id: 'bo-3', text: '<strong>Book Fenway Park Tour</strong> — check schedule & book ahead' },
+      { id: 'bo-4', text: 'Boston Common is literally next to the hostel — check it out first thing' },
+      { id: 'bo-5', text: 'Mike\'s Pastry for cannoli — go in the morning to avoid the longest line' },
+    ]
+  },
+  {
+    id: 'nyc',
+    name: 'New York City',
+    emoji: '🗽',
+    accent: '#F1C40F',
+    dates: 'Mar 30 – Apr 8',
+    datesShort: 'Mar 30 – Apr 8',
+    wiki: 'New_York_City',
+    base: 'HI NYC Hostel — Upper West Side (103rd St & Amsterdam Ave)',
+    days: [
+      {
+        n: 1, date: '30/3 (Mon)', title: 'Arrival & First Night in NYC',
+        img: 'times-square,new-york',
+        activities: [
+          { time: '15:00', text: 'Arrive at Port Authority / Penn Station. Subway 1 train north to hostel' },
+          { time: '17:00', text: 'Check in, shower, recover' },
+          { time: '19:00', text: '<strong>Times Square</strong> first night — you have to. It\'s overwhelming. That\'s the point.' },
+          { time: 'Eve', text: '<strong>Joe\'s Pizza</strong> (Broadway branch) — the NYC slice. Fold it, eat standing.', tag: 'EAT' },
+        ],
+        transport: 'Subway 1/2/3 from Penn Station to 103rd St. Use OMNY — tap phone or card at turnstile.'
+      },
+      {
+        n: 2, date: '31/3 (Tue)', title: 'Downtown — Future & Past',
+        img: 'world-trade-center,new-york',
+        activities: [
+          { time: '10:00', text: '<strong>Mercer Labs (MOES)</strong> — cutting-edge art & tech immersive museum near WTC', tag: 'BOOK' },
+          { time: '12:00', text: '<strong>The Oculus & 9/11 Memorial</strong> — stunning Calatrava train station + the reflecting pools where the towers stood' },
+          { time: '13:30', text: '<strong>West Village</strong> — most beautiful NYC neighborhood, walk it, browse boutiques' },
+          { time: '', text: 'The <em>Friends</em> apartment exterior at 90 Bedford St (West Village) — photo from outside only' },
+          { time: '15:00', text: 'Free time in West Village' },
+          { time: '19:00', text: '<strong>Stranger Things: The First Shadow</strong> @ Marquis Theatre — most talked-about Broadway show', tag: 'BOOK' },
+        ],
+        transport: 'Subway A/C/E or 1/2/3 to Downtown. Walk West Village.'
+      },
+      {
+        n: 3, date: '1/4 (Wed)', title: 'Hudson Yards + Harry Potter',
+        img: 'hudson-yards,new-york',
+        activities: [
+          { time: '10:00', text: '<strong>The Edge</strong> — outdoor glass observation deck, Hudson Yards. Book morning for best views.', tag: 'BOOK' },
+          { time: '11:30', text: '<strong>The Vessel</strong> (Hudson Yards) — the honeycomb sculpture' },
+          { time: '12:15', text: '<strong>The High Line</strong> — elevated park above the streets, walk south all the way' },
+          { time: '13:30', text: '<strong>Chelsea Market</strong> lunch — <strong>Los Tacos No. 1</strong> inside' },
+          { time: '15:00', text: '<strong>Little Island</strong> — new park on the water on flower-shaped pillars' },
+          { time: '16:30', text: '<strong>Rizzoli Bookstore</strong> (Broadway) — most elegant bookstore in NYC' },
+          { time: '19:00', text: '<strong>Harry Potter and the Cursed Child</strong> @ Lyric Theatre', tag: 'BOOK' },
+        ],
+        transport: 'Subway A/C/E or 7 to Hudson Yards. Walk the High Line south. C/E to 23rd for Chelsea Market.'
+      },
+      {
+        n: 4, date: '2/4 (Thu)', title: 'Central Park + The Met',
+        img: 'central-park,new-york',
+        activities: [
+          { time: '10:00', text: 'Cross Central Park eastward (by the hostel)' },
+          { time: '10:30', text: '<strong>The Metropolitan Museum of Art (The Met)</strong> — go for the Egyptian Temple of Dendur and the arms & armor hall. Don\'t try to see everything.', tag: 'MUST' },
+          { time: '13:30', text: 'Quick lunch near the museum' },
+          { time: '14:30', text: '<strong>Central Park Zoo</strong> — inside the park (SE corner), sea lions & penguins' },
+          { time: '16:30', text: '<strong>The Strand Bookstore</strong> — "18 miles of books" at Union Square, must-stop for book people' },
+          { time: 'Eve', text: 'Original <strong>Shake Shack</strong> at Madison Square Park — the OG location, outdoors' },
+          { time: '20:00', text: '<strong>Summit One Vanderbilt</strong> — mirror immersive observation experience' },
+        ],
+        transport: 'Walk through Central Park. Subway 4/5/6 or walk to Union Square.'
+      },
+      {
+        n: 5, date: '3/4 (Fri)', title: 'Brooklyn Day',
+        img: 'brooklyn,new-york',
+        activities: [
+          { time: '10:00', text: 'Walk across <strong>Brooklyn Bridge</strong> (Manhattan → Brooklyn direction)' },
+          { time: '12:00', text: '<strong>DUMBO</strong> — the shot between the towers from under the bridge. Best skyline photo in NYC.', tag: 'MUST' },
+          { time: '14:00', text: '<strong>Williamsburg</strong> — young, cool, great food, art walls, vintage' },
+          { time: 'Eve', text: 'Back to Manhattan for Friday night out' },
+        ],
+        transport: 'Walk Brooklyn Bridge from City Hall area. B/D/N/R from DUMBO to Williamsburg.'
+      },
+      {
+        n: 6, date: '4/4 (Sat)', title: 'MSG + FRIENDS Experience',
+        img: 'madison-square-garden,new-york',
+        activities: [
+          { time: '11:30', text: 'Head to MSG area (34th St)' },
+          { time: '12:30', text: '<strong>NY Rangers vs. NJ Devils</strong> @ Madison Square Garden — intense NHL rivalry game', tag: 'BOOK' },
+          { time: '15:30', text: 'Game ends. You\'re on 33rd St already.' },
+          { time: '16:30', text: '<strong>The FRIENDS™ Experience</strong> — 130 East 23rd St (15-min walk from MSG). Sit in the actual Central Perk set, Joey & Chandler\'s chairs, Monica\'s kitchen.', tag: 'BOOK' },
+          { time: 'Eve', text: 'Optional: Empire State Building night view from outside (free)' },
+        ],
+        transport: 'Subway 1/2/3 to 34th St-Penn Station. Walk to FRIENDS Experience (23rd St).'
+      },
+      {
+        n: 7, date: '5/4 (Sun)', title: 'SoHo & Washington Square',
+        img: 'soho,new-york',
+        activities: [
+          { time: 'Morning', text: '<strong>SoHo</strong> — streets, boutiques, cast-iron architecture, Sunday morning energy' },
+          { time: 'Midday', text: '<strong>Chinatown & Little Italy</strong> — walk from SoHo south, overlap between the two' },
+          { time: 'Afternoon', text: '<strong>Washington Square Park</strong> — on Sundays there\'s a circus of street performers, chess hustlers, NYU students' },
+        ],
+        transport: 'Subway A/C/E to Canal St or Spring St.'
+      },
+      {
+        n: 8, date: '6/4 (Mon)', title: 'Museum of Natural History + Farewell',
+        img: 'natural-history-museum,new-york',
+        activities: [
+          { time: '10:00', text: '<strong>American Museum of Natural History</strong> — right next to your hostel! Dinosaurs & the blue whale.' },
+          { time: '13:00', text: 'Free time for final shopping (SoHo, Times Square souvenirs)' },
+          { time: 'Eve', text: 'Farewell dinner — celebrate NYC properly' },
+        ],
+        transport: 'Walk from hostel — literally across the street.'
+      },
+      {
+        n: 9, date: '7/4 (Tue)', title: 'Fly to Miami',
+        img: 'jfk-airport,new-york',
+        activities: [
+          { time: 'Morning', text: 'Check out' },
+          { time: '12:00', text: 'Head to airport (JFK/LGA/EWR)' },
+        ],
+        transport: 'AirTrain + E/J/Z to JFK. Or Uber.'
+      },
+    ],
+    transport: [
+      { mode: 'OMNY (Subway)', detail: 'Tap phone or contactless card at turnstile — no MetroCard needed' },
+      { mode: 'Subway Map', detail: 'Download the MTA app. Know your line colors (1/2/3 = red, A/C/E = blue, etc.)' },
+      { mode: 'Walking', detail: 'NYC is a walking city — budget 15-20km/day. Proper shoes mandatory.' },
+      { mode: 'Power Bank', detail: 'Rangers game day = outside from 11am to midnight. Charge everything.' },
+    ],
+    checklist: [
+      { id: 'ny-1', text: '<strong>Stranger Things: The First Shadow</strong> — Marquis Theatre, Tue 31/3 evening' },
+      { id: 'ny-2', text: '<strong>Harry Potter and the Cursed Child</strong> — Lyric Theatre, Wed 1/4 evening' },
+      { id: 'ny-3', text: '<strong>NY Rangers vs. NJ Devils</strong> — MSG, Sat 4/4 12:30pm' },
+      { id: 'ny-4', text: '<strong>FRIENDS™ Experience</strong> — Sat 4/4 ~16:30. Sells out fast. Book now.' },
+      { id: 'ny-5', text: '<strong>Mercer Labs (MOES)</strong> — Tue 31/3 morning. Reserve time slot.' },
+      { id: 'ny-6', text: '<strong>The Edge</strong> — Wed 1/4 morning. Book opening slot.' },
+      { id: 'ny-7', text: '<strong>Food bucket list:</strong> Joe\'s Pizza · Los Tacos No. 1 · Absolute Bagels (107th St) · Shake Shack (Madison Sq Park) · Levain Bakery (74th St)' },
+      { id: 'ny-8', text: 'OMNY: tap phone/card on subway — no need to buy a MetroCard' },
+      { id: 'ny-9', text: 'Walking shoes only — do NOT bring new shoes for NYC' },
+    ]
+  },
+  {
+    id: 'miami',
+    name: 'Miami',
+    emoji: '🌊',
+    accent: '#FF6B6B',
+    dates: 'Apr 8 – 15',
+    datesShort: 'Apr 8 – 15',
+    wiki: 'South_Beach',
+    base: 'Viajero Miami Hostel — South Beach',
+    days: [
+      {
+        n: 1, date: '8/4 (Wed)', title: 'Arrival — South Beach',
+        img: 'miami-beach,florida',
+        activities: [
+          { time: '15:30', text: 'Land, take Bus 150 to South Beach hostel' },
+          { time: '17:00', text: 'Check in, swimsuit on, pool, first sun' },
+          { time: 'Eve', text: 'Walk <strong>Ocean Drive</strong> — Art Deco neon, first drink with the ocean in front of you' },
+        ],
+        transport: 'Bus 150 from airport to South Beach. Free trolley runs along the beach.'
+      },
+      {
+        n: 2, date: '9/4 (Thu)', title: 'Vizcaya + Boat Tour',
+        img: 'vizcaya-museum,miami',
+        activities: [
+          { time: '10:00', text: '<strong>Vizcaya Museum and Gardens</strong> — European mansion on the water with insane gardens. Best photoshoot in Miami.', tag: 'MUST' },
+          { time: '13:00', text: 'Quick stop at <strong>Bayside Marketplace</strong> on the bay' },
+          { time: '14:00', text: '<strong>Boat Tour — Millionaire\'s Row</strong> — 90-min boat from the marina, see celebrity mansions from the water', tag: 'MUST' },
+          { time: '16:00', text: 'Browse Bayside or head back to South Beach' },
+          { time: 'Eve', text: 'Dinner on <strong>Espanola Way</strong> — Spanish-feel pedestrian street with Italian/Spanish restaurants' },
+        ],
+        transport: 'Uber to Vizcaya (~15 min). Boat departs from Bayside Marina. Uber back to South Beach.'
+      },
+      {
+        n: 3, date: '10/4 (Fri)', title: 'Wynwood Art District',
+        img: 'wynwood,miami',
+        activities: [
+          { time: '10:30', text: '<strong>Superblue Miami</strong> — immersive art experience, walk through mirror mazes, touch clouds, insane light installations', tag: 'BOOK' },
+          { time: '12:30', text: '<strong>Museum of Sex Miami</strong> (near Superblue) — new museum, not just sex, it\'s interactive art + history. Fun.', tag: 'BOOK' },
+          { time: '14:30', text: '<strong>Wynwood Walls</strong> — the open-air graffiti museum. All the famous murals.' },
+          { time: '16:00', text: 'Food: <strong>LUCKY-1-800</strong> (Asian food market in Wynwood) or local brewery beer' },
+          { time: 'Eve', text: 'Rest before big weekend night' },
+        ],
+        transport: 'Uber to Wynwood (10 min from South Beach). Uber between attractions.'
+      },
+      {
+        n: 4, date: '11/4 (Sat)', title: 'Beach + Inter Miami',
+        img: 'inter-miami,soccer',
+        activities: [
+          { time: 'Morning', text: 'Morning on the <strong>South Beach</strong> — the real deal, white sand and Art Deco backdrop' },
+          { time: '13:00', text: 'Browse <strong>Lincoln Road Mall</strong> — outdoor pedestrian shopping' },
+          { time: '16:00', text: 'Rest & prepare' },
+          { time: '17:30', text: 'Bus 150 to airport area → to <strong>Freedom Park</strong> stadium' },
+          { time: '19:30', text: '<strong>Inter Miami vs. NY Red Bulls</strong> @ Freedom Park', tag: 'BOOK' },
+        ],
+        transport: 'Bus 150 toward airport, transfer to stadium. Or Uber direct.'
+      },
+      {
+        n: 5, date: '12/4 (Sun)', title: 'Everglades',
+        img: 'everglades,florida',
+        activities: [
+          { time: '09:00', text: '<strong>Everglades Tour</strong> — book through hostel. Airboat ride + alligator spotting', tag: 'BOOK' },
+          { time: '14:00', text: 'Back in Miami' },
+          { time: 'Afternoon', text: 'Optional: Frost Science Museum if you haven\'t hit a science museum yet' },
+          { time: 'Eve', text: '<strong>Little Havana</strong> — Cuban food + live music on Calle Ocho. End the evening right.' },
+        ],
+        transport: 'Organized tour from hostel. Little Havana by Uber.'
+      },
+      {
+        n: 6, date: '13/4 (Mon)', title: 'Sawgrass Mills Outlets',
+        img: 'shopping,outlets',
+        activities: [
+          { time: '10:00', text: '<strong>Sawgrass Mills</strong> — largest outlet mall in USA. Nike, Adidas, Primark, luxury brands all at a discount.', tag: 'SHOP' },
+          { time: 'All day', text: 'Bring an empty suitcase (trolley). You won\'t carry bags all day. ~45 min from South Beach.' },
+          { time: '18:00', text: 'Return to Miami loaded' },
+        ],
+        transport: 'Lyft/Uber (~$35 one way, 45 min). Bus is possible but complex. Split with hostel people.'
+      },
+      {
+        n: 7, date: '14/4 (Tue)', title: 'Last Day Chill',
+        img: 'miami-beach,sunset',
+        activities: [
+          { time: 'Morning', text: 'Final time on the beach or pool — just be there' },
+          { time: 'Midday', text: '<strong>Brickell district</strong> — Miami\'s modern Downtown, upscale lunch' },
+          { time: 'Eve', text: 'Farewell Miami party — one last night out' },
+        ],
+        transport: 'Free trolley to Brickell area.'
+      },
+      {
+        n: 8, date: '15/4 (Wed)', title: 'Fly to Cancun',
+        img: 'miami-airport',
+        activities: [
+          { time: '09:00', text: 'Head to Miami Airport (MIA)' },
+          { time: '', text: 'Short flight to Cancun, Mexico 🇲🇽' },
+        ],
+        transport: 'Uber to MIA (~25 min). Bring pesos or exchange at airport.'
+      },
+    ],
+    transport: [
+      { mode: 'Bus 150', detail: 'Airport ↔ South Beach main route' },
+      { mode: 'Free Trolley', detail: 'Runs along South Beach, Lincoln Road, Brickell area (free)' },
+      { mode: 'Uber/Lyft', detail: 'Between neighborhoods (Wynwood, Brickell, Vizcaya, stadium)' },
+    ],
+    checklist: [
+      { id: 'mi-1', text: '<strong>Superblue Miami</strong> — book specific time slot' },
+      { id: 'mi-2', text: '<strong>Museum of Sex Miami</strong> — book ahead' },
+      { id: 'mi-3', text: '<strong>Vizcaya Museum</strong> — closed Tuesdays, so booked for Thursday' },
+      { id: 'mi-4', text: '<strong>Inter Miami</strong> — buy tickets on phone before sold out' },
+      { id: 'mi-5', text: '<strong>Everglades tour</strong> — book through hostel' },
+      { id: 'mi-6', text: '<strong>Sawgrass Mills</strong> — reserve full day, bring empty bag/trolley' },
+      { id: 'mi-7', text: 'Sun protection: strong Florida sun on the beach + Everglades boat. Reef-safe SPF.' },
+    ]
+  },
+  {
+    id: 'cancun',
+    name: 'Cancún',
+    emoji: '🏖️',
+    accent: '#1ABC9C',
+    dates: 'Apr 15 – 25',
+    datesShort: 'Apr 15 – 25',
+    wiki: 'Cancún',
+    base: 'Mayan Monkey Cancun — Hotel Zone (lagoon-side party hostel)',
+    days: [
+      {
+        n: 1, date: '15/4 (Wed)', title: 'Arrival — Into the Party',
+        img: 'cancun,beach',
+        activities: [
+          { time: '12:00', text: 'Land at CUN (Cancun International Airport)' },
+          { time: '', text: 'Take <strong>ADO bus</strong> to Downtown → R1 bus to Hotel Zone. Or pre-booked shuttle.' },
+          { time: '14:00', text: 'Check in to Mayan Monkey' },
+          { time: '15:00', text: 'Swimsuit on, pool, beer, start meeting people — same energy, everyone is there to have a good time' },
+          { time: 'Eve', text: 'Dinner on the boardwalk, drinks at the hostel bar facing the sunset over the lagoon' },
+        ],
+        transport: 'ADO bus from airport → Downtown Cancun, then R1 bus along Hotel Zone. Or shuttle (book in advance).'
+      },
+      {
+        n: 2, date: '16/4 (Thu)', title: 'Isla Mujeres — Paradise Island',
+        img: 'isla-mujeres,mexico',
+        activities: [
+          { time: '10:00', text: '<strong>Ultramar Ferry</strong> to Isla Mujeres — departs from Playa Tortugas near hostel' },
+          { time: '11:00', text: '<strong>Rent a golf cart</strong> — must do. Drive the entire island, stop at the south tip (Punta Sur)', tag: 'MUST' },
+          { time: '13:00', text: '<strong>Playa Norte</strong> — shallow clear water, the most beautiful beach of the trip' },
+          { time: '', text: 'Solo tip: use waterproof pouch around neck when entering water (phone + cash)' },
+          { time: '17:00', text: 'Ferry back to Cancun' },
+          { time: 'Eve', text: 'Hostel party / bar night' },
+        ],
+        transport: 'Ultramar Ferry from Playa Tortugas (near hostel). Golf cart rental on the island.'
+      },
+      {
+        n: 3, date: '17/4 (Fri)', title: 'Chichen Itza — Wonder of the World',
+        img: 'chichen-itza,mexico',
+        activities: [
+          { time: '07:00', text: '<strong>Pickup from hostel</strong> — organized tour (book through hostel). Far = tour handles everything', tag: 'BOOK' },
+          { time: '10:30', text: '<strong>Chichen Itza</strong> — walk around the great pyramid and the ball court. Bring hat + water. It\'s murder-hot.', tag: 'MUST' },
+          { time: '13:00', text: 'Swim in a <strong>Cenote</strong> (natural limestone sinkhole) — included in tour' },
+          { time: '15:30', text: 'Stop in <strong>Valladolid</strong> — colorful colonial town, quick explore' },
+          { time: '19:00', text: 'Back in Cancun, chill evening' },
+        ],
+        transport: 'Organized tour from hostel — handles transport, lunch, cenote, everything.'
+      },
+      {
+        n: 4, date: '18/4 (Sat)', title: 'Xplor Adventure Park',
+        img: 'xplor,cancun',
+        activities: [
+          { time: '09:00', text: 'Uber/shuttle to <strong>Xplor Park</strong>' },
+          { time: 'All day', text: '<strong>Ziplines over the jungle</strong>, ATV driving through mud & caves, swimming in underground rivers', tag: 'ADRENALINE' },
+          { time: '', text: 'Lockers provided, everything is safe. Bring only what you need.' },
+          { time: '17:00', text: 'Back to Cancun' },
+          { time: 'Night', text: 'Saturday night: <strong>Mandala</strong> or <strong>The City</strong> nightclub (5 min from hostel in the Party Zone)' },
+        ],
+        transport: 'Uber to Xplor (~45 min south). Or book shuttle through hostel.'
+      },
+      {
+        n: 5, date: '19/4 (Sun)', title: 'Recovery + La Isla',
+        img: 'cancun,lagoon',
+        activities: [
+          { time: 'Morning', text: 'Sleep in. Pool. Recovery mode.' },
+          { time: '13:00', text: '<strong>La Isla Shopping Village</strong> — open-air mall over the water, beautiful, restaurants on the lagoon' },
+          { time: '16:00', text: '<strong>Playa Chac Mool</strong> (public beach across the street from hostel) — afternoon waves' },
+          { time: 'Eve', text: 'Quiet night' },
+        ],
+        transport: 'R1 bus along Hotel Zone.'
+      },
+      {
+        n: 6, date: '20/4 (Mon)', title: 'Tulum Ruins + Sea Turtles',
+        img: 'tulum,mexico',
+        activities: [
+          { time: '08:00', text: 'Organized tour south (book through hostel) or self-guided if adventurous', tag: 'BOOK' },
+          { time: '10:00', text: '<strong>Tulum Ruins</strong> — ancient Mayan city on a cliff above the Caribbean Sea', tag: 'MUST' },
+          { time: '12:00', text: '<strong>Akumal Beach</strong> — rent snorkel gear, swim with wild sea turtles (they\'re just… there in the water)' },
+          { time: '17:00', text: 'Return to Cancun' },
+        ],
+        transport: 'Organized tour from hostel or ADO bus to Tulum (2 hrs).'
+      },
+      {
+        n: 7, date: '21/4 (Tue)', title: 'Coco Bongo Night',
+        img: 'cancun,nightclub',
+        activities: [
+          { time: 'Day', text: 'Total rest day — save everything for tonight' },
+          { time: '21:00', text: 'Warm-up drink at <strong>Congo Bar</strong> (open-air, see the street)' },
+          { time: '22:00', text: '<strong>Coco Bongo</strong> — it\'s not a club, it\'s a circus. Free-flow alcohol, acrobatics, confetti, live shows, DJ', tag: 'EPIC' },
+          { time: '', text: 'Book Gold Member pass in advance — skip the line. Worth it.' },
+        ],
+        transport: 'Party Zone is 5 min walk from hostel.'
+      },
+      {
+        n: 8, date: '22/4 (Wed)', title: 'Xel-Ha Natural Water Park',
+        img: 'xel-ha,mexico',
+        activities: [
+          { time: '09:00', text: 'Shuttle to <strong>Xel-Ha Park</strong>' },
+          { time: 'All day', text: '"All you can eat" + all-inclusive water park: snorkel in a natural river inlet, floating tubes, cliff jumps, sea fish', tag: 'MUST' },
+          { time: '', text: 'Use <strong>biodegradable sunscreen ONLY</strong> — strict rule at Xel-Ha, they check. Reef protection.' },
+        ],
+        transport: 'Book shuttle or tour through hostel. ~50 min south.'
+      },
+      {
+        n: 9, date: '23/4 (Thu)', title: 'Jet Ski Day',
+        img: 'jet-ski,cancun',
+        activities: [
+          { time: '10:00', text: '<strong>Jet Ski rental on Nichupte Lagoon</strong> — take your own craft, no guide, fly across the flat lagoon' },
+          { time: '', text: 'Tip: do Jet Ski solo (Jungle Tour route) instead of guided group — much more fun' },
+          { time: 'Midday', text: 'Tacos and last beach beer' },
+          { time: 'Eve', text: 'Farewell party with the friends you made at the hostel' },
+        ],
+        transport: 'Uber or R1 bus to Jet Ski rental spots on the lagoon.'
+      },
+      {
+        n: 10, date: '24/4 (Fri)', title: 'Mercado 28 — Souvenirs',
+        img: 'mercado,cancun',
+        activities: [
+          { time: '10:00', text: '<strong>Mercado 28</strong> (Downtown, R1 bus) — huge souvenir market. T-shirts, hammocks, Mayan crafts. Haggle hard.', tag: 'SHOP' },
+          { time: '14:00', text: 'Return to hostel, final packing' },
+        ],
+        transport: 'R1 bus from Hotel Zone to Downtown Cancun.'
+      },
+      {
+        n: 11, date: '25/4 (Sat)', title: 'Fly Home',
+        img: 'cancun,airport',
+        activities: [
+          { time: 'Morning', text: 'Check out of Mayan Monkey' },
+          { time: '13:00', text: 'Head to CUN airport' },
+          { time: '16:00', text: 'Flight home (or next destination)' },
+        ],
+        transport: 'ADO bus or shuttle back to airport.'
+      },
+    ],
+    transport: [
+      { mode: 'R1 Bus', detail: 'Runs the Hotel Zone strip north-south, very cheap' },
+      { mode: 'ADO Bus', detail: 'Cancun ↔ Tulum, Playa del Carmen, and other destinations' },
+      { mode: 'Uber', detail: 'Available and reliable in Cancun Hotel Zone' },
+      { mode: 'Shuttle', detail: 'Book through hostel for Xplor, Xel-Ha, Chichen Itza' },
+    ],
+    checklist: [
+      { id: 'cn-1', text: '<strong>Book Coco Bongo</strong> — Gold Member to skip line. Book in advance.' },
+      { id: 'cn-2', text: '<strong>Book Xplor</strong> on their website — a few days ahead, saves money' },
+      { id: 'cn-3', text: '<strong>Book Xel-Ha</strong> on their website — same' },
+      { id: 'cn-4', text: 'Safety: passport + emergency card stay in room safe. Waterproof pouch for beach.' },
+      { id: 'cn-5', text: 'Cash (pesos): Mexico is cash-dominant. Only use ATMs inside banks or the hostel.' },
+      { id: 'cn-6', text: '⛔ NEVER drink tap water. Brush teeth with mineral water only. Even ice in restaurants can be risky.' },
+      { id: 'cn-7', text: 'Sun: Caribbean sun is brutal. Sunscreen all day. Hat. Cover up on Chichen Itza day.' },
+      { id: 'cn-8', text: '<strong>Biodegradable sunscreen ONLY</strong> at Xel-Ha and all cenotes — they check at entrance.' },
+    ]
+  }
+];
+
+// ─── RENDER ─────────────────────────────────────────────────────────────────
+function buildSidebar() {
+  const list = document.getElementById('city-list');
+  cities.forEach((city, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'city-btn';
+    btn.dataset.id = city.id;
+    btn.style.setProperty('--city-accent', city.accent);
+    btn.innerHTML = `
+      <span class="city-icon">${city.emoji}</span>
+      <span class="city-info">
+        <span class="city-name">${city.name}</span>
+        <span class="city-dates">${city.datesShort}</span>
+      </span>
+      <span class="glow-dot"></span>
+    `;
+    btn.addEventListener('click', () => showCity(city.id));
+    list.appendChild(btn);
+    // Stagger sidebar animation
+    setTimeout(() => {
+      btn.style.transition = 'opacity .4s ease, transform .4s ease, color .2s, background .2s';
+      btn.style.opacity = '1';
+      btn.style.transform = 'translateX(0)';
+    }, 80 + i * 70);
+  });
+}
+
+function buildMain() {
+  const main = document.getElementById('main');
+  cities.forEach(city => {
+    const section = document.createElement('section');
+    section.className = 'city-section';
+    section.id = `city-${city.id}`;
+    section.style.setProperty('--city-accent', city.accent);
+
+    const daysHTML = city.days.map(day => {
+      const acts = day.activities.map(a => `
+        <li>
+          <span class="time">${a.time || ''}</span>
+          <span class="act-text">${a.text}${a.tag ? `<span class="highlight-tag">${a.tag}</span>` : ''}</span>
+        </li>
+      `).join('');
+      const todayBadge = isTodayInDay(day.date) ? '<span class="today-badge">TODAY</span>' : '';
+      const dayKey = `${city.id}-${day.n}`;
+      const dayWiki = DAY_WIKI[dayKey];
+      return `
+        <div class="day-card" data-id="${city.id}-day${day.n}">
+          <div class="day-card-band" data-day="${day.n}" data-key="${dayKey}">
+            <span class="day-card-badge">Day ${day.n}</span>
+            <span class="day-card-icon">${day.icon || city.emoji}</span>
+            <img class="day-card-photo" data-wiki="${dayWiki || city.wiki}" data-fallback="${city.wiki}" alt="${day.title}">
+            <div class="day-card-overlay"></div>
+          </div>
+          <div class="day-card-body">
+            <div class="day-header">
+              <div class="day-number">D${day.n}</div>
+              <div class="day-meta">
+                <div class="day-title">${day.title}${todayBadge}</div>
+                <div class="day-date">${day.date}</div>
+              </div>
+            </div>
+            <ul class="activities">${acts}</ul>
+            ${day.transport ? `<p style="margin-top:10px;font-size:11px;color:var(--text-dim);border-top:1px solid var(--border);padding-top:8px;line-height:1.5;"><strong style="color:var(--text-muted)">🚌 </strong>${day.transport}</p>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const transportHTML = city.transport ? city.transport.map(t => `
+      <li><strong>${t.mode}</strong> — ${t.detail}</li>
+    `).join('') : '';
+
+    const checklistHTML = city.checklist ? city.checklist.map(c => {
+      const checked = localStorage.getItem(`check-${c.id}`) === '1';
+      return `
+        <div class="check-item${checked ? ' checked' : ''}" data-check="${c.id}">
+          <input type="checkbox" id="${c.id}" ${checked ? 'checked' : ''}>
+          <label for="${c.id}">${c.text}</label>
+        </div>
+      `;
+    }).join('') : '';
+
+    section.innerHTML = `
+      <div class="city-hero" data-wiki="${city.wiki}" data-accent="${city.accent}">
+        <div class="city-hero-fallback"></div>
+        <img class="city-hero-img" alt="${city.name}" style="opacity:0">
+        <div class="city-hero-overlay"></div>
+        <div class="city-hero-gradient"></div>
+        <div class="city-hero-content">
+          <span class="label">📍 ${city.days.length} Days · ${city.base || 'See details'}</span>
+          <h2>${city.name}</h2>
+          <span class="dates-badge">${city.dates}</span>
+        </div>
+      </div>
+      <div class="city-content">
+        <div class="section-label" style="margin-top:32px">🗓 Daily Itinerary</div>
+        <div class="days-grid">${daysHTML}</div>
+        ${transportHTML ? `
+          <div class="section-label">🚌 Getting Around</div>
+          <div class="info-grid">
+            <div class="info-card">
+              <h4>Transport Options</h4>
+              <ul class="transport-list">${transportHTML}</ul>
+            </div>
+          </div>
+        ` : ''}
+        ${checklistHTML ? `
+          <div class="checklist-section">
+            <div class="section-label">✅ Pre-Trip Checklist</div>
+            <div class="checklist-grid">${checklistHTML}</div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+    main.appendChild(section);
+  });
+}
+
+function showCity(id) {
+  // Update sections
+  document.querySelectorAll('.city-section').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(`city-${id}`);
+  if (target) target.classList.add('active');
+  // Update sidebar buttons
+  document.querySelectorAll('.city-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.id === id);
+  });
+  // Close mobile sidebar
+  closeMobileSidebar();
+  // Scroll to top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Trigger card animations
+  setTimeout(animateCards, 100);
+}
+
+function animateCards() {
+  const active = document.querySelector('.city-section.active');
+  if (!active) return;
+  const cards = active.querySelectorAll('.day-card');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 60);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  cards.forEach(card => observer.observe(card));
+}
+
+// ─── CHECKLIST ───────────────────────────────────────────────────────────────
+document.addEventListener('change', e => {
+  if (e.target.type === 'checkbox') {
+    const id = e.target.id;
+    const item = e.target.closest('.check-item');
+    if (item) {
+      item.classList.toggle('checked', e.target.checked);
+      localStorage.setItem(`check-${id}`, e.target.checked ? '1' : '0');
+    }
+  }
+});
+document.addEventListener('click', e => {
+  const item = e.target.closest('.check-item');
+  if (item && e.target.tagName !== 'INPUT' && e.target.tagName !== 'LABEL') {
+    const cb = item.querySelector('input[type="checkbox"]');
+    cb.checked = !cb.checked;
+    cb.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+});
+
+// ─── SEARCH ──────────────────────────────────────────────────────────────────
+const searchInput = document.getElementById('search');
+const searchResults = document.getElementById('search-results');
+
+function buildSearchIndex() {
+  const index = [];
+  cities.forEach(city => {
+    city.days.forEach(day => {
+      day.activities.forEach(act => {
+        index.push({
+          cityId: city.id,
+          cityName: city.name,
+          dayTitle: day.title,
+          text: act.text.replace(/<[^>]+>/g, ''),
+          time: act.time
+        });
+      });
+    });
+  });
+  return index;
+}
+const searchIndex = buildSearchIndex();
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+  if (q.length < 2) { searchResults.style.display = 'none'; return; }
+  const matches = searchIndex.filter(item =>
+    item.text.toLowerCase().includes(q) || item.dayTitle.toLowerCase().includes(q)
+  ).slice(0, 8);
+  if (!matches.length) { searchResults.style.display = 'none'; return; }
+  searchResults.innerHTML = matches.map(m => {
+    const highlighted = m.text.replace(new RegExp(`(${q})`, 'gi'), '<mark>$1</mark>');
+    return `<div class="search-result-item" data-city="${m.cityId}">
+      <div class="sr-city">${m.cityName} — ${m.dayTitle}</div>
+      <div class="sr-text">${highlighted}</div>
+    </div>`;
+  }).join('');
+  searchResults.style.display = 'block';
+});
+
+searchResults.addEventListener('click', e => {
+  const item = e.target.closest('.search-result-item');
+  if (item) {
+    showCity(item.dataset.city);
+    searchInput.value = '';
+    searchResults.style.display = 'none';
+  }
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('#search-wrap')) searchResults.style.display = 'none';
+});
+
+// ─── TODAY DETECTION ─────────────────────────────────────────────────────────
+function isTodayInDay(dateStr) {
+  if (!dateStr) return false;
+  const today = new Date();
+  const y = today.getFullYear();
+  const m = today.getMonth() + 1;
+  const d = today.getDate();
+  const match = dateStr.match(/(\d+)\/(\d+)/);
+  if (!match) return false;
+  const dm = parseInt(match[1]), mm = parseInt(match[2]);
+  return dm === d && mm === m && y === 2026;
+}
+
+// ─── MOBILE ──────────────────────────────────────────────────────────────────
+const hamburger = document.getElementById('hamburger');
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('open');
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('visible');
+});
+overlay.addEventListener('click', closeMobileSidebar);
+
+function closeMobileSidebar() {
+  hamburger.classList.remove('open');
+  sidebar.classList.remove('open');
+  overlay.classList.remove('visible');
+}
+
+// ─── AUTO-DETECT CURRENT CITY ────────────────────────────────────────────────
+function detectCurrentCity() {
+  const today = new Date();
+  if (today.getFullYear() !== 2026) return null;
+  const todayStr = `${today.getDate()}/${today.getMonth() + 1}`;
+  for (const city of cities) {
+    for (const day of city.days) {
+      if (day.date && day.date.startsWith(todayStr)) return city.id;
+    }
+  }
+  return null;
+}
+
+// ─── IMAGE LOADERS ───────────────────────────────────────────────────────────
+async function loadHeroImages() {
+  await Promise.all(cities.map(async (city) => {
+    const src = await fetchWikiImage(city.wiki);
+    if (!src) return;
+    const heroImg = document.querySelector(`#city-${city.id} .city-hero-img`);
+    if (!heroImg) return;
+    const preload = new Image();
+    preload.onload = () => {
+      heroImg.src = src;
+      heroImg.style.opacity = '1';
+    };
+    preload.src = src;
+  }));
+}
+
+async function loadDayPhotos() {
+  const photos = Array.from(document.querySelectorAll('.day-card-photo'));
+  // Load in parallel — Wikipedia REST API handles this easily
+  await Promise.all(photos.map(async (img) => {
+    const primary = img.dataset.wiki;
+    const fallback = img.dataset.fallback;
+    let src = await fetchWikiImage(primary);
+    if (!src && fallback && fallback !== primary) src = await fetchWikiImage(fallback);
+    if (!src) return;
+    const preload = new Image();
+    preload.onload = () => {
+      img.src = src;
+      img.classList.add('loaded');
+      img.closest('.day-card-band')?.classList.add('has-photo');
+    };
+    preload.onerror = () => {};
+    preload.src = src;
+  }));
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+buildSidebar();
+buildMain();
+const autoCity = detectCurrentCity() || cities[0].id;
+showCity(autoCity);
+loadHeroImages();
+loadDayPhotos();
+</script>
+</body>
+</html>

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bitcoin at 21 Million — Interactive Explainer</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface-2: #fafbfc;
+    --text: #1a1d21;
+    --text-muted: #5c6470;
+    --border: #e3e6ea;
+    --accent: #f7931a;
+    --green: #16a34a;
+    --blue: #2563eb;
+    --gray: #9aa4b2;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08);
+    --grid: rgba(0,0,0,0.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1116;
+      --surface: #1a1f27;
+      --surface-2: #20262f;
+      --text: #e6e9ee;
+      --text-muted: #9aa4b2;
+      --border: #2a3038;
+      --gray: #6b7585;
+      --shadow: 0 1px 4px rgba(0,0,0,0.5);
+      --grid: rgba(255,255,255,0.08);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 28px 18px 56px; }
+  header { margin-bottom: 22px; }
+  h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; }
+  h1 .dot { color: var(--accent); }
+  .sub { color: var(--text-muted); font-size: 0.92rem; margin-top: 4px; }
+
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 22px;
+  }
+  .tab-btn {
+    flex: 1 1 auto;
+    min-width: 130px;
+    padding: 10px 14px;
+    font-size: 0.9rem; font-weight: 600;
+    background: var(--surface);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade 0.25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .panel-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .panel-head h2 { font-size: 1.15rem; font-weight: 700; }
+  .panel-head p { color: var(--text-muted); font-size: 0.88rem; margin-top: 3px; }
+
+  .ask {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 12px;
+    font-size: 0.8rem; font-weight: 600;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .ask:hover { border-color: var(--accent); color: var(--accent); }
+
+  .cards {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    margin-bottom: 16px;
+  }
+  .card {
+    flex: 1 1 200px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .card .big { font-size: 1.35rem; font-weight: 700; }
+  .card .label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 2px; }
+  .card p { font-size: 0.85rem; color: var(--text-muted); margin-top: 6px; }
+  .card h3 { font-size: 0.98rem; font-weight: 700; margin-bottom: 4px; }
+  .card.risk { border-left: 3px solid var(--accent); }
+  .card.defense { border-left: 3px solid var(--green); }
+  .card.statusquo { border-left: 3px solid var(--gray); }
+  .card.hyper { border-left: 3px solid var(--green); }
+  .card ul { margin: 6px 0 0 16px; }
+  .card li { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 3px; }
+
+  .chart-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .chart-canvas { position: relative; height: 340px; }
+
+  footer { margin-top: 28px; font-size: 0.78rem; color: var(--text-muted); text-align: center; }
+
+  @media (max-width: 540px) {
+    .chart-canvas { height: 280px; }
+    h1 { font-size: 1.3rem; }
+    .tab-btn { min-width: 0; flex-basis: calc(50% - 4px); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Bitcoin at 21 Million<span class="dot">.</span></h1>
+    <p class="sub">What actually happens when the last coin is mined — supply, security, geopolitics, and the long game.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="0">Supply curve</button>
+    <button class="tab-btn" data-tab="1">Security model</button>
+    <button class="tab-btn" data-tab="2">Geopolitics</button>
+    <button class="tab-btn" data-tab="3">2050 Scenarios</button>
+  </nav>
+
+  <!-- TAB 1 -->
+  <section class="panel active" data-panel="0">
+    <div class="panel-head">
+      <div>
+        <h2>The supply curve</h2>
+        <p>Issuance halves every 4 years — the curve flattens long before 2140.</p>
+      </div>
+      <a class="ask" href="https://claude.ai" target="_blank" rel="noopener">Ask Claude: Bitcoin supply curve ↗</a>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="big">93% mined</div>
+        <p>~19.9M BTC are already in circulation today.</p>
+      </div>
+      <div class="card">
+        <div class="big">99% by 2035</div>
+        <p>Only the final ~1% is issued across the next ~105 years.</p>
+      </div>
+      <div class="card">
+        <div class="big">Final coin: 2140</div>
+        <p>The last satoshi is mined around block 6,930,000.</p>
+      </div>
+    </div>
+    <div class="chart-box"><div class="chart-canvas"><canvas id="chart0"></canvas></div></div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section class="panel" data-panel="1">
+    <div class="panel-head">
+      <div>
+        <h2>The security model</h2>
+        <p>As the block reward decays, transaction fees must carry the cost of security.</p>
+      </div>
+      <a class="ask" href="https://claude.ai" target="_blank" rel="noopener">Ask Claude: Bitcoin security model ↗</a>
+    </div>
+    <div class="chart-box"><div class="chart-canvas"><canvas id="chart1"></canvas></div></div>
+    <div class="cards">
+      <div class="card risk">
+        <h3>⚠ Risk: fee instability</h3>
+        <ul>
+          <li>Princeton (2016): "On the Instability of Bitcoin Without the Block Reward."</li>
+          <li>Fee-sniping — miners re-org to steal fat fee blocks instead of extending the chain.</li>
+          <li>Reward variance spikes when lumpy fees replace a steady subsidy.</li>
+        </ul>
+      </div>
+      <div class="card defense">
+        <h3>✓ Defense: Nash equilibrium</h3>
+        <ul>
+          <li>ASIC hardware is a sunk cost — miners keep hashing rather than dump rigs.</li>
+          <li>L2 settlement (Lightning, rollups) keeps the base-layer fee market bid.</li>
+          <li>High-value final-settlement txs willingly pay a premium for security.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section class="panel" data-panel="2">
+    <div class="panel-head">
+      <div>
+        <h2>Geopolitics of scarcity</h2>
+        <p>Once states hold a hard-capped asset, accumulation becomes a coordination game.</p>
+      </div>
+      <a class="ask" href="https://claude.ai" target="_blank" rel="noopener">Ask Claude: Bitcoin geopolitics ↗</a>
+    </div>
+    <div class="chart-box"><div class="chart-canvas"><canvas id="chart2"></canvas></div></div>
+    <div class="cards">
+      <div class="card">
+        <div class="label">United States</div>
+        <div class="big">~200K BTC</div>
+        <p>Strategic reserve seeded largely from forfeited holdings.</p>
+      </div>
+      <div class="card">
+        <div class="label">Outright ban</div>
+        <div class="big">Risk: Gone</div>
+        <p>Once a state holds BTC, banning it becomes self-inflicted damage.</p>
+      </div>
+      <div class="card">
+        <div class="label">Game theory</div>
+        <div class="big">Prisoner's dilemma</div>
+        <p>First movers gain; holding out risks being the last buyer.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4 -->
+  <section class="panel" data-panel="3">
+    <div class="panel-head">
+      <div>
+        <h2>2050 scenarios</h2>
+        <p>Two futures, one fixed supply — how the system scores on five axes.</p>
+      </div>
+      <a class="ask" href="https://claude.ai" target="_blank" rel="noopener">Ask Claude: Bitcoin in 2050 ↗</a>
+    </div>
+    <div class="cards">
+      <div class="card statusquo">
+        <h3>Status quo</h3>
+        <ul>
+          <li>BTC stays a niche "digital gold" store of value.</li>
+          <li>Security leans heavily on price appreciation, not fees.</li>
+          <li>Thin base-layer fee market; few state reserves.</li>
+          <li>Mining concentrated in a handful of cheap-power regions.</li>
+        </ul>
+      </div>
+      <div class="card hyper">
+        <h3>Hyperbitcoinization</h3>
+        <ul>
+          <li>BTC is a global settlement layer beneath everyday money.</li>
+          <li>Deep, liquid fee market fully funds network security.</li>
+          <li>Broad state adoption — reserves are routine, not radical.</li>
+          <li>L2 rails ubiquitous; mining geographically diversified.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="chart-box"><div class="chart-canvas"><canvas id="chart3"></canvas></div></div>
+  </section>
+
+  <footer>
+    Figures are illustrative estimates for explanation, not forecasts. Charts: Chart.js.
+  </footer>
+</div>
+
+<script>
+(function () {
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const grid = getComputedStyle(document.documentElement).getPropertyValue('--grid').trim();
+  const tick = getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim();
+
+  Chart.defaults.color = tick;
+  Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+  Chart.defaults.font.size = 12;
+
+  const axis = (title) => ({
+    grid: { color: grid },
+    border: { color: grid },
+    ticks: { color: tick },
+    title: { display: !!title, text: title, color: tick, font: { weight: '600' } }
+  });
+
+  const builders = {
+    0: function (ctx) {
+      return new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: [2009, 2012, 2016, 2020, 2024, 2028, 2032, 2040, 2060, 2100, 2140],
+          datasets: [{
+            label: 'Cumulative BTC mined (millions)',
+            data: [0, 10.5, 15.75, 18.375, 19.688, 20.344, 20.672, 20.918, 20.979, 20.999, 21.0],
+            borderColor: '#16a34a',
+            backgroundColor: 'rgba(22,163,74,0.18)',
+            fill: true,
+            tension: 0.35,
+            borderWidth: 2.5,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#16a34a'
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { intersect: false, mode: 'index' },
+          scales: {
+            y: { ...axis('Million BTC'), beginAtZero: true, max: 22 },
+            x: axis('Year')
+          },
+          plugins: { legend: { labels: { color: tick } } }
+        }
+      });
+    },
+    1: function (ctx) {
+      return new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['2009–12', '2013–16', '2017–20', '2021–24', '2025–28', '2029+'],
+          datasets: [
+            { label: 'Block reward', data: [100, 90, 70, 55, 35, 15], backgroundColor: '#2563eb', borderRadius: 4 },
+            { label: 'Transaction fees', data: [0, 10, 30, 45, 65, 85], backgroundColor: '#16a34a', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: {
+            x: { ...axis('Era'), stacked: true },
+            y: { ...axis('% of miner revenue'), stacked: true, max: 100 }
+          },
+          plugins: { legend: { labels: { color: tick } } }
+        }
+      });
+    },
+    2: function (ctx) {
+      return new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: [2020, 2022, 2025, 2027, 2030, 2035],
+          datasets: [{
+            label: 'Nation-states holding BTC reserves (est.)',
+            data: [0, 2, 4, 8, 16, 30],
+            backgroundColor: '#f7931a',
+            borderRadius: 5
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: {
+            x: axis('Year'),
+            y: { ...axis('Number of states'), beginAtZero: true }
+          },
+          plugins: { legend: { labels: { color: tick } } }
+        }
+      });
+    },
+    3: function (ctx) {
+      return new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: ['Security', 'Adoption', 'Price stability', 'Geo relevance', 'Mining viability'],
+          datasets: [
+            {
+              label: 'Status quo',
+              data: [30, 35, 25, 20, 40],
+              borderColor: '#9aa4b2',
+              backgroundColor: 'rgba(154,164,178,0.22)',
+              pointBackgroundColor: '#9aa4b2',
+              borderWidth: 2
+            },
+            {
+              label: 'Hyperbitcoinization',
+              data: [85, 90, 80, 95, 75],
+              borderColor: '#16a34a',
+              backgroundColor: 'rgba(22,163,74,0.22)',
+              pointBackgroundColor: '#16a34a',
+              borderWidth: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0, max: 100,
+              ticks: { stepSize: 20, color: tick, backdropColor: 'transparent' },
+              grid: { color: grid },
+              angleLines: { color: grid },
+              pointLabels: { color: tick, font: { size: 12, weight: '600' } }
+            }
+          },
+          plugins: { legend: { labels: { color: tick } } }
+        }
+      });
+    }
+  };
+
+  const rendered = {};
+  function render(idx) {
+    if (rendered[idx]) return;
+    const ctx = document.getElementById('chart' + idx);
+    if (ctx) { builders[idx](ctx); rendered[idx] = true; }
+  }
+
+  const btns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const idx = btn.dataset.tab;
+      btns.forEach(b => b.classList.toggle('active', b === btn));
+      panels.forEach(p => p.classList.toggle('active', p.dataset.panel === idx));
+      render(idx);
+    });
+  });
+
+  // First tab renders on load
+  render('0');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Omer Biton — Projects</title>
+<style>
+  :root {
+    --bg: #0e1116; --surface: #1a1f27; --text: #e6e9ee;
+    --muted: #9aa4b2; --border: #2a3038; --accent: #f7931a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .wrap { max-width: 640px; width: 100%; }
+  h1 { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin: 6px 0 32px; font-size: 1rem; }
+  .card {
+    display: block; text-decoration: none; color: var(--text);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px 22px; margin-bottom: 14px;
+    transition: all 0.18s ease;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+  .card p { color: var(--muted); font-size: 0.92rem; }
+  .arrow { color: var(--accent); font-weight: 700; }
+  footer { color: var(--muted); font-size: 0.82rem; margin-top: 28px; text-align: center; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Omer Biton</h1>
+    <p class="sub">Industrial Engineering student · I build functional websites with AI. A few of them:</p>
+
+    <a class="card" href="transformbody/">
+      <h2>TransformBody — Coaching Landing Page <span class="arrow">→</span></h2>
+      <p>A lead-capturing landing page for a calisthenics coaching business, with a contact form wired to Google Sheets.</p>
+    </a>
+
+    <a class="card" href="bitcoin/">
+      <h2>Bitcoin at 21 Million — Interactive Explainer <span class="arrow">→</span></h2>
+      <p>Four interactive data visualizations explaining Bitcoin's fixed supply, security model, and long-term scenarios.</p>
+    </a>
+
+    <a class="card" href="trip/">
+      <h2>USA &amp; Mexico Trip Planner <span class="arrow">→</span></h2>
+      <p>A single-page interactive itinerary mapping a multi-city trip — cities, routes, and stops in one place.</p>
+    </a>
+
+    <footer>Built with AI as a pair-programmer.</footer>
+  </div>
+</body>
+</html>
